@@ -25,7 +25,9 @@
             }
         }
     </script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;600;700&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;600;700&display=swap"
+        rel="stylesheet">
 </head>
 
 <body class="bg-pastel text-gray-800 min-h-screen flex flex-col font-sans antialiased">
@@ -34,18 +36,22 @@
     <nav class="bg-navy text-white shadow-lg border-b-2 border-gold">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
             <div class="flex items-center space-x-3">
-                <img src="ekvoba-logo.jpg" alt="EKVOBA Logo" class="h-10 w-10 rounded-full border-2 border-gold bg-white p-0.5 object-contain">
+                <img src="ekvoba-logo.jpg" alt="EKVOBA Logo"
+                    class="h-10 w-10 rounded-full border-2 border-gold bg-white p-0.5 object-contain">
                 <div>
                     <span class="font-bold text-lg text-gold tracking-wider">EKVOBA</span>
                     <span class="text-xs text-gray-300 block -mt-1">Admin Control Panel</span>
                 </div>
             </div>
             <div class="flex items-center space-x-3">
-                <span id="adminUserBadge" class="hidden text-xs sm:text-sm text-gold bg-white/10 px-3 py-1 rounded-full border border-gold/30"></span>
-                <a href="index.html" target="_blank" class="text-sm text-gray-200 hover:text-gold transition px-3 py-1.5 rounded border border-gray-700 hover:border-gold">
+                <span id="adminUserBadge"
+                    class="hidden text-xs sm:text-sm text-gold bg-white/10 px-3 py-1 rounded-full border border-gold/30"></span>
+                <a href="index.html" target="_blank"
+                    class="text-sm text-gray-200 hover:text-gold transition px-3 py-1.5 rounded border border-gray-700 hover:border-gold">
                     View Website ↗
                 </a>
-                <button id="logoutBtn" onclick="logoutAdmin()" class="hidden text-sm bg-red-600/90 hover:bg-red-700 text-white px-3 py-1.5 rounded font-semibold transition">
+                <button id="logoutBtn" onclick="logoutAdmin()"
+                    class="hidden text-sm bg-red-600/90 hover:bg-red-700 text-white px-3 py-1.5 rounded font-semibold transition">
                     Sign Out
                 </button>
             </div>
@@ -55,14 +61,18 @@
     <!-- Login View (Google Account Only) -->
     <main id="loginView" class="flex-1 flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-xl border-t-4 border-gold p-8 max-w-md w-full text-center">
-            <img src="ekvoba-logo.jpg" alt="EKVOBA Logo" class="w-20 h-20 mx-auto rounded-full border-2 border-gold bg-white p-1 object-contain mb-3">
+            <img src="ekvoba-logo.jpg" alt="EKVOBA Logo"
+                class="w-20 h-20 mx-auto rounded-full border-2 border-gold bg-white p-1 object-contain mb-3">
             <h1 class="text-2xl font-bold text-navy">EKVOBA Admin Login</h1>
-            <p class="text-sm text-gray-500 mt-1 mb-6">Sign in with an authorized EKVOBA Google Account to manage members & website settings.</p>
+            <p class="text-sm text-gray-500 mt-1 mb-6">Sign in with an authorized EKVOBA Google Account to manage
+                members & website settings.</p>
 
             <div id="googleBtnContainer" class="flex justify-center my-4"></div>
 
-            <div id="setupNotice" class="hidden text-xs text-amber-800 bg-amber-50 border border-amber-300 p-3 rounded-lg text-left mt-4">
-                <strong>Setup Required:</strong> Set <code>GOOGLE_CLIENT_ID</code> in both <code>admin.html</code> and <code>google-apps-script.gs</code> to enable Google Sign-In.
+            <div id="setupNotice"
+                class="hidden text-xs text-amber-800 bg-amber-50 border border-amber-300 p-3 rounded-lg text-left mt-4">
+                <strong>Setup Required:</strong> Set <code>GOOGLE_CLIENT_ID</code> in both <code>admin.html</code> and
+                <code>google-apps-script.gs</code> to enable Google Sign-In.
             </div>
             <div id="loginStatus" class="hidden text-sm text-navy bg-pastel p-3 rounded-lg font-medium mt-4"></div>
             <div id="loginError" class="hidden text-sm text-red-700 bg-red-100 p-3 rounded-lg font-medium mt-4"></div>
@@ -90,10 +100,12 @@
 
         <!-- Tabs -->
         <div class="flex space-x-2 border-b border-gray-300">
-            <button id="tabBtnMembers" onclick="switchTab('members')" class="px-5 py-2.5 font-bold text-sm rounded-t-lg bg-navy text-gold">
+            <button id="tabBtnMembers" onclick="switchTab('members')"
+                class="px-5 py-2.5 font-bold text-sm rounded-t-lg bg-navy text-gold">
                 Registered Members
             </button>
-            <button id="tabBtnControls" onclick="switchTab('controls')" class="px-5 py-2.5 font-bold text-sm rounded-t-lg bg-gray-200 text-gray-700 hover:bg-gray-300">
+            <button id="tabBtnControls" onclick="switchTab('controls')"
+                class="px-5 py-2.5 font-bold text-sm rounded-t-lg bg-gray-200 text-gray-700 hover:bg-gray-300">
                 Website Controls
             </button>
         </div>
@@ -101,13 +113,16 @@
         <!-- Tab 1: Registered Members -->
         <section id="tabMembers" class="bg-white rounded-2xl shadow-lg p-6 space-y-4">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <input type="text" id="memberSearch" oninput="renderMembers()" placeholder="Search by Membership No, Name, Batch, Phone, Email..."
+                <input type="text" id="memberSearch" oninput="renderMembers()"
+                    placeholder="Search by Membership No, Name, Batch, Phone, Email..."
                     class="w-full md:w-96 px-4 py-2.5 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-gold text-sm">
                 <div class="flex space-x-3">
-                    <button onclick="loadAdminData()" class="px-4 py-2.5 rounded-lg border border-navy text-navy font-semibold text-sm hover:bg-navy hover:text-white transition">
+                    <button onclick="loadAdminData()"
+                        class="px-4 py-2.5 rounded-lg border border-navy text-navy font-semibold text-sm hover:bg-navy hover:text-white transition">
                         Refresh
                     </button>
-                    <button onclick="exportMembersCsv()" class="px-4 py-2.5 rounded-lg bg-gold text-navy font-bold text-sm hover:bg-goldHover transition shadow">
+                    <button onclick="exportMembersCsv()"
+                        class="px-4 py-2.5 rounded-lg bg-gold text-navy font-bold text-sm hover:bg-goldHover transition shadow">
                         Export CSV
                     </button>
                 </div>
@@ -127,7 +142,9 @@
                         </tr>
                     </thead>
                     <tbody id="membersTableBody" class="divide-y divide-gray-200">
-                        <tr><td colspan="7" class="p-6 text-center text-gray-500">Loading members...</td></tr>
+                        <tr>
+                            <td colspan="7" class="p-6 text-center text-gray-500">Loading members...</td>
+                        </tr>
                     </tbody>
                 </table>
             </div>
@@ -161,35 +178,43 @@
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-semibold text-gray-600 mb-1">Title (English)</label>
-                            <input type="text" id="ctrlAnnTitleEn" class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gold focus:outline-none">
+                            <input type="text" id="ctrlAnnTitleEn"
+                                class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gold focus:outline-none">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-gray-600 mb-1">Title (Sinhala)</label>
-                            <input type="text" id="ctrlAnnTitleSi" class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gold focus:outline-none">
+                            <input type="text" id="ctrlAnnTitleSi"
+                                class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gold focus:outline-none">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-gray-600 mb-1">Date (English)</label>
-                            <input type="text" id="ctrlAnnDateEn" class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gold focus:outline-none">
+                            <input type="text" id="ctrlAnnDateEn"
+                                class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gold focus:outline-none">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-gray-600 mb-1">Date (Sinhala)</label>
-                            <input type="text" id="ctrlAnnDateSi" class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gold focus:outline-none">
+                            <input type="text" id="ctrlAnnDateSi"
+                                class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gold focus:outline-none">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-gray-600 mb-1">Venue (English)</label>
-                            <input type="text" id="ctrlAnnVenueEn" class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gold focus:outline-none">
+                            <input type="text" id="ctrlAnnVenueEn"
+                                class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gold focus:outline-none">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-gray-600 mb-1">Venue (Sinhala)</label>
-                            <input type="text" id="ctrlAnnVenueSi" class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gold focus:outline-none">
+                            <input type="text" id="ctrlAnnVenueSi"
+                                class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gold focus:outline-none">
                         </div>
                         <div class="md:col-span-2">
                             <label class="block text-xs font-semibold text-gray-600 mb-1">Message (English)</label>
-                            <textarea id="ctrlAnnBodyEn" rows="3" class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gold focus:outline-none"></textarea>
+                            <textarea id="ctrlAnnBodyEn" rows="3"
+                                class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gold focus:outline-none"></textarea>
                         </div>
                         <div class="md:col-span-2">
                             <label class="block text-xs font-semibold text-gray-600 mb-1">Message (Sinhala)</label>
-                            <textarea id="ctrlAnnBodySi" rows="3" class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gold focus:outline-none"></textarea>
+                            <textarea id="ctrlAnnBodySi" rows="3"
+                                class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gold focus:outline-none"></textarea>
                         </div>
                     </div>
                 </div>
@@ -200,21 +225,25 @@
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div>
                             <label class="block text-xs font-semibold text-gray-600 mb-1">Phone Number</label>
-                            <input type="text" id="ctrlContactPhone" class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gold focus:outline-none">
+                            <input type="text" id="ctrlContactPhone"
+                                class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gold focus:outline-none">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-gray-600 mb-1">Email Address</label>
-                            <input type="email" id="ctrlContactEmail" class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gold focus:outline-none">
+                            <input type="email" id="ctrlContactEmail"
+                                class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gold focus:outline-none">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-gray-600 mb-1">Website</label>
-                            <input type="text" id="ctrlContactWebsite" class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gold focus:outline-none">
+                            <input type="text" id="ctrlContactWebsite"
+                                class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gold focus:outline-none">
                         </div>
                     </div>
                 </div>
 
                 <div class="flex items-center space-x-4">
-                    <button type="submit" id="saveSettingsBtn" class="bg-navy text-white px-8 py-3 rounded-lg font-bold hover:bg-gold hover:text-navy transition shadow-md">
+                    <button type="submit" id="saveSettingsBtn"
+                        class="bg-navy text-white px-8 py-3 rounded-lg font-bold hover:bg-gold hover:text-navy transition shadow-md">
                         Save & Publish Changes
                     </button>
                     <span id="settingsMessage" class="text-sm font-semibold"></span>
