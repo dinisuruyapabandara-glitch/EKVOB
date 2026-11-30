@@ -631,7 +631,7 @@
 
             <div class="text-center">
                 <p class="text-gray-500 text-sm">
-                    &copy; 2026 EKVOBA. All Rights Reserved. &bull; <a href="admin.html" class="text-gray-400 hover:text-gold transition">Admin</a><br>
+                    &copy; 2026 EKVOBA. All Rights Reserved.<br>
                     <span class="text-xs mt-2 block">Designed & Developed for Elahera Vidyalaya Old Boys
                         Association</span>
                 </p>
@@ -748,16 +748,20 @@
             }
             if (data && data.settings) {
                 const s = data.settings;
+                const setText = (id, val) => {
+                    const el = document.getElementById(id);
+                    if (el && val) el.innerText = val;
+                };
                 const annSection = document.getElementById('announcements');
                 if (annSection) annSection.style.display = (s.showAnnouncement === false) ? 'none' : '';
-                if (s.annTitleEn) document.getElementById('annTitleEn').innerText = s.annTitleEn;
-                if (s.annTitleSi) document.getElementById('annTitleSi').innerText = s.annTitleSi;
-                if (s.annDateEn) document.getElementById('annDateEn').innerText = s.annDateEn;
-                if (s.annDateSi) document.getElementById('annDateSi').innerText = s.annDateSi;
-                if (s.annVenueEn) document.getElementById('annVenueEn').innerText = s.annVenueEn;
-                if (s.annVenueSi) document.getElementById('annVenueSi').innerText = s.annVenueSi;
-                if (s.annBodyEn) document.getElementById('annBodyEn').innerText = s.annBodyEn;
-                if (s.annBodySi) document.getElementById('annBodySi').innerText = s.annBodySi;
+                setText('annTitleEn', s.annTitleEn);
+                setText('annTitleSi', s.annTitleSi);
+                setText('annDateEn', s.annDateEn);
+                setText('annDateSi', s.annDateSi);
+                setText('annVenueEn', s.annVenueEn);
+                setText('annVenueSi', s.annVenueSi);
+                setText('annBodyEn', s.annBodyEn);
+                setText('annBodySi', s.annBodySi);
 
                 if (s.contactPhone) {
                     const p = document.getElementById('contactPhoneLink');
