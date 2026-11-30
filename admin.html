@@ -172,49 +172,73 @@
                     </label>
                 </div>
 
-                <!-- Announcement Editor -->
-                <div>
-                    <h2 class="text-lg font-bold text-navy mb-4 border-b pb-2">Featured Announcement</h2>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-gray-600 mb-1">Title (English)</label>
-                            <input type="text" id="ctrlAnnTitleEn"
-                                class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gold focus:outline-none">
+                <!-- Announcements & News Manager -->
+                <div class="space-y-6">
+                    <h2 class="text-lg font-bold text-navy border-b pb-2">Announcements &amp; News Manager</h2>
+
+                    <!-- Add New Announcement / News -->
+                    <div class="bg-pastel p-5 rounded-xl border border-gray-200 space-y-4">
+                        <h3 class="font-bold text-navy text-sm uppercase tracking-wider">+ Add New Announcement / News</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="md:col-span-2">
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Type</label>
+                                <select id="newItemType" class="w-full md:w-64 px-3 py-2 rounded-lg border border-gray-300 bg-white focus:ring-2 focus:ring-gold focus:outline-none">
+                                    <option value="announcement">Announcement (නිවේදනය)</option>
+                                    <option value="news">News (පුවත්)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Title (English)</label>
+                                <input type="text" id="newItemTitleEn" placeholder="e.g. Annual Cricket Match 2026"
+                                    class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white focus:ring-2 focus:ring-gold focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Title (Sinhala)</label>
+                                <input type="text" id="newItemTitleSi" placeholder="උදා: වාර්ෂික ක්‍රිකට් තරගය 2026"
+                                    class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white focus:ring-2 focus:ring-gold focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Date (English)</label>
+                                <input type="text" id="newItemDateEn" placeholder="e.g. 15th December 2026"
+                                    class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white focus:ring-2 focus:ring-gold focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Date (Sinhala)</label>
+                                <input type="text" id="newItemDateSi" placeholder="උදා: 2026 දෙසැම්බර් 15"
+                                    class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white focus:ring-2 focus:ring-gold focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Venue / Location (English - optional)</label>
+                                <input type="text" id="newItemVenueEn" placeholder="e.g. School Ground"
+                                    class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white focus:ring-2 focus:ring-gold focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Venue / Location (Sinhala - optional)</label>
+                                <input type="text" id="newItemVenueSi" placeholder="උදා: පාසල් ක්‍රීඩාංගණය"
+                                    class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white focus:ring-2 focus:ring-gold focus:outline-none">
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Message / Details (English)</label>
+                                <textarea id="newItemBodyEn" rows="3" placeholder="Write the announcement or news details..."
+                                    class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white focus:ring-2 focus:ring-gold focus:outline-none"></textarea>
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Message / Details (Sinhala)</label>
+                                <textarea id="newItemBodySi" rows="3" placeholder="නිවේදනය හෝ පුවත සිංහලෙන් ලියන්න..."
+                                    class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white focus:ring-2 focus:ring-gold focus:outline-none"></textarea>
+                            </div>
                         </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-gray-600 mb-1">Title (Sinhala)</label>
-                            <input type="text" id="ctrlAnnTitleSi"
-                                class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gold focus:outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-gray-600 mb-1">Date (English)</label>
-                            <input type="text" id="ctrlAnnDateEn"
-                                class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gold focus:outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-gray-600 mb-1">Date (Sinhala)</label>
-                            <input type="text" id="ctrlAnnDateSi"
-                                class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gold focus:outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-gray-600 mb-1">Venue (English)</label>
-                            <input type="text" id="ctrlAnnVenueEn"
-                                class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gold focus:outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-gray-600 mb-1">Venue (Sinhala)</label>
-                            <input type="text" id="ctrlAnnVenueSi"
-                                class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gold focus:outline-none">
-                        </div>
-                        <div class="md:col-span-2">
-                            <label class="block text-xs font-semibold text-gray-600 mb-1">Message (English)</label>
-                            <textarea id="ctrlAnnBodyEn" rows="3"
-                                class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gold focus:outline-none"></textarea>
-                        </div>
-                        <div class="md:col-span-2">
-                            <label class="block text-xs font-semibold text-gray-600 mb-1">Message (Sinhala)</label>
-                            <textarea id="ctrlAnnBodySi" rows="3"
-                                class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gold focus:outline-none"></textarea>
+                        <button type="button" onclick="addAnnouncementItem()"
+                            class="bg-gold text-navy px-5 py-2.5 rounded-lg font-bold text-sm hover:bg-goldHover transition shadow">
+                            + Add &amp; Publish Item
+                        </button>
+                    </div>
+
+                    <!-- Existing Items List -->
+                    <div>
+                        <h3 class="font-bold text-navy text-sm uppercase tracking-wider mb-3">Published &amp; Hidden Items</h3>
+                        <div id="adminAnnouncementsList" class="space-y-3">
+                            <p class="text-sm text-gray-500">No announcements or news items yet.</p>
                         </div>
                     </div>
                 </div>
@@ -447,17 +471,99 @@
             URL.revokeObjectURL(url);
         }
 
+        let currentAnnouncements = [];
+
+        function renderAdminAnnouncements() {
+            const container = document.getElementById("adminAnnouncementsList");
+            if (!currentAnnouncements || currentAnnouncements.length === 0) {
+                container.innerHTML = '<p class="text-sm text-gray-500">No announcements or news items yet.</p>';
+                return;
+            }
+            container.innerHTML = currentAnnouncements.map((item, idx) => {
+                const isHidden = item.visible === false;
+                const isNews = item.type === "news";
+                return `
+                    <div class="p-4 rounded-xl border ${isHidden ? 'bg-gray-100 border-gray-300 opacity-75' : 'bg-white border-gold/50 shadow-sm'} flex flex-col md:flex-row justify-between gap-4">
+                        <div class="space-y-1 flex-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-xs font-bold uppercase px-2.5 py-0.5 rounded-full ${isNews ? 'bg-blue-100 text-blue-800' : 'bg-navy text-gold'}">
+                                    ${isNews ? 'News' : 'Announcement'}
+                                </span>
+                                <span class="text-xs font-bold uppercase px-2.5 py-0.5 rounded-full ${isHidden ? 'bg-gray-300 text-gray-700' : 'bg-green-100 text-green-800'}">
+                                    ${isHidden ? 'Hidden' : 'Visible'}
+                                </span>
+                                ${item.dateEn ? `<span class="text-xs text-gray-500">${escapeHtml(item.dateEn)}</span>` : ''}
+                            </div>
+                            <h4 class="font-bold text-navy text-base">${escapeHtml(item.titleEn || item.titleSi || 'Untitled')}</h4>
+                            <p class="text-sm text-gray-600 line-clamp-2">${escapeHtml(item.bodyEn || item.bodySi || '')}</p>
+                        </div>
+                        <div class="flex items-center space-x-2 flex-shrink-0">
+                            <button type="button" onclick="toggleAnnouncementVisibility(${idx})"
+                                class="px-3 py-1.5 rounded-lg text-xs font-semibold border ${isHidden ? 'border-green-600 text-green-700 hover:bg-green-600 hover:text-white' : 'border-amber-600 text-amber-700 hover:bg-amber-600 hover:text-white'} transition">
+                                ${isHidden ? 'Show' : 'Hide'}
+                            </button>
+                            <button type="button" onclick="deleteAnnouncementItem(${idx})"
+                                class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-100 text-red-700 hover:bg-red-600 hover:text-white transition">
+                                Delete
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function addAnnouncementItem() {
+            const titleEn = document.getElementById("newItemTitleEn").value.trim();
+            const titleSi = document.getElementById("newItemTitleSi").value.trim();
+            const bodyEn = document.getElementById("newItemBodyEn").value.trim();
+            const bodySi = document.getElementById("newItemBodySi").value.trim();
+
+            if (!titleEn && !titleSi) {
+                alert("Please enter a Title (English or Sinhala).");
+                return;
+            }
+
+            currentAnnouncements.unshift({
+                id: "item-" + Date.now(),
+                type: document.getElementById("newItemType").value,
+                visible: true,
+                titleEn: titleEn,
+                titleSi: titleSi,
+                dateEn: document.getElementById("newItemDateEn").value.trim(),
+                dateSi: document.getElementById("newItemDateSi").value.trim(),
+                venueEn: document.getElementById("newItemVenueEn").value.trim(),
+                venueSi: document.getElementById("newItemVenueSi").value.trim(),
+                bodyEn: bodyEn,
+                bodySi: bodySi
+            });
+
+            ["newItemTitleEn", "newItemTitleSi", "newItemDateEn", "newItemDateSi", "newItemVenueEn", "newItemVenueSi", "newItemBodyEn", "newItemBodySi"]
+                .forEach(id => { document.getElementById(id).value = ""; });
+
+            renderAdminAnnouncements();
+            persistSettings("Added & published!");
+        }
+
+        function toggleAnnouncementVisibility(index) {
+            if (!currentAnnouncements[index]) return;
+            currentAnnouncements[index].visible = (currentAnnouncements[index].visible === false);
+            renderAdminAnnouncements();
+            persistSettings(currentAnnouncements[index].visible ? "Item is now visible." : "Item is now hidden.");
+        }
+
+        function deleteAnnouncementItem(index) {
+            if (!currentAnnouncements[index]) return;
+            if (!confirm("Delete this announcement/news item permanently?")) return;
+            currentAnnouncements.splice(index, 1);
+            renderAdminAnnouncements();
+            persistSettings("Item deleted.");
+        }
+
         function populateSettings(s) {
             document.getElementById("ctrlShowAnnouncement").checked = s.showAnnouncement !== false;
             document.getElementById("ctrlRegistrationOpen").checked = s.registrationOpen !== false;
-            document.getElementById("ctrlAnnTitleEn").value = s.annTitleEn || "";
-            document.getElementById("ctrlAnnTitleSi").value = s.annTitleSi || "";
-            document.getElementById("ctrlAnnDateEn").value = s.annDateEn || "";
-            document.getElementById("ctrlAnnDateSi").value = s.annDateSi || "";
-            document.getElementById("ctrlAnnVenueEn").value = s.annVenueEn || "";
-            document.getElementById("ctrlAnnVenueSi").value = s.annVenueSi || "";
-            document.getElementById("ctrlAnnBodyEn").value = s.annBodyEn || "";
-            document.getElementById("ctrlAnnBodySi").value = s.annBodySi || "";
+            currentAnnouncements = Array.isArray(s.announcements) ? s.announcements : [];
+            renderAdminAnnouncements();
             document.getElementById("ctrlContactPhone").value = s.contactPhone || "";
             document.getElementById("ctrlContactEmail").value = s.contactEmail || "";
             document.getElementById("ctrlContactWebsite").value = s.contactWebsite || "";
@@ -469,8 +575,7 @@
             document.getElementById("kpiAnnStatus").innerText = s.showAnnouncement !== false ? "Visible" : "Hidden";
         }
 
-        function saveWebsiteSettings(event) {
-            event.preventDefault();
+        function persistSettings(successLabel) {
             const msg = document.getElementById("settingsMessage");
             const btn = document.getElementById("saveSettingsBtn");
             btn.disabled = true;
@@ -480,14 +585,7 @@
             const payload = {
                 showAnnouncement: document.getElementById("ctrlShowAnnouncement").checked,
                 registrationOpen: document.getElementById("ctrlRegistrationOpen").checked,
-                annTitleEn: document.getElementById("ctrlAnnTitleEn").value.trim(),
-                annTitleSi: document.getElementById("ctrlAnnTitleSi").value.trim(),
-                annDateEn: document.getElementById("ctrlAnnDateEn").value.trim(),
-                annDateSi: document.getElementById("ctrlAnnDateSi").value.trim(),
-                annVenueEn: document.getElementById("ctrlAnnVenueEn").value.trim(),
-                annVenueSi: document.getElementById("ctrlAnnVenueSi").value.trim(),
-                annBodyEn: document.getElementById("ctrlAnnBodyEn").value.trim(),
-                annBodySi: document.getElementById("ctrlAnnBodySi").value.trim(),
+                announcements: currentAnnouncements,
                 contactPhone: document.getElementById("ctrlContactPhone").value.trim(),
                 contactEmail: document.getElementById("ctrlContactEmail").value.trim(),
                 contactWebsite: document.getElementById("ctrlContactWebsite").value.trim()
@@ -498,7 +596,7 @@
                     btn.disabled = false;
                     if (res && res.status === "success") {
                         populateSettings(res.settings || payload);
-                        msg.innerText = "Saved & published to live website!";
+                        msg.innerText = successLabel || "Saved & published to live website!";
                         msg.className = "text-sm font-semibold text-green-700";
                     } else {
                         msg.innerText = (res && res.message) || "Failed to save settings.";
@@ -510,6 +608,11 @@
                     msg.innerText = err.message;
                     msg.className = "text-sm font-semibold text-red-600";
                 });
+        }
+
+        function saveWebsiteSettings(event) {
+            event.preventDefault();
+            persistSettings("Saved & published to live website!");
         }
 
         window.addEventListener("load", function () {
