@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - EKVOBA</title>
+    <link rel="icon" type="image/jpeg" href="ekvoba-logo.jpg">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: '#0A192F',
+                        gold: '#D4AF37',
+                        goldHover: '#B5952F',
+                        pastel: '#F0F4F8'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans Sinhala', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body class="bg-pastel text-gray-800 min-h-screen flex flex-col font-sans antialiased">
+
+    <!-- Top Navigation -->
+    <nav class="bg-navy text-white shadow-lg border-b-2 border-gold">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <img src="ekvoba-logo.jpg" alt="EKVOBA Logo" class="h-10 w-10 rounded-full border-2 border-gold bg-white p-0.5 object-contain">
+                <div>
+                    <span class="font-bold text-lg text-gold tracking-wider">EKVOBA</span>
+                    <span class="text-xs text-gray-300 block -mt-1">Admin Control Panel</span>
+                </div>
+            </div>
+            <div class="flex items-center space-x-3">
+                <a href="index.html" target="_blank" class="text-sm text-gray-200 hover:text-gold transition px-3 py-1.5 rounded border border-gray-700 hover:border-gold">
+                    View Website ↗
+                </a>
+                <button id="logoutBtn" onclick="logoutAdmin()" class="hidden text-sm bg-red-600/90 hover:bg-red-700 text-white px-3 py-1.5 rounded font-semibold transition">
+                    Sign Out
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Login View -->
+    <main id="loginView" class="flex-1 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl border-t-4 border-gold p-8 max-w-md w-full">
+            <div class="text-center mb-6">
+                <img src="ekvoba-logo.jpg" alt="EKVOBA Logo" class="w-20 h-20 mx-auto rounded-full border-2 border-gold bg-white p-1 object-contain mb-3">
+                <h1 class="text-2xl font-bold text-navy">EKVOBA Admin Login</h1>
+                <p class="text-sm text-gray-500 mt-1">Enter your Admin PIN to manage members & website settings.</p>
+            </div>
+
+            <form onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold text-navy mb-1">Admin PIN</label>
+                    <input type="password" id="adminPinInput" required placeholder="Enter Admin PIN"
+                        class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-gold">
+                </div>
+                <button type="submit" id="loginBtn" class="w-full bg-navy text-white py-3 rounded-lg font-bold hover:bg-gold hover:text-navy transition shadow-md">
+                    Unlock Dashboard
+                </button>
+                <div id="loginError" class="hidden text-sm text-red-700 bg-red-100 p-3 rounded-lg text-center font-medium"></div>
+            </form>
+        </div>
+    </main>
+
+    <!-- Dashboard View -->
+    <main id="dashboardView" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+        <!-- KPI Summary Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+            <div class="bg-white rounded-2xl shadow p-6 border-l-4 border-gold">
+                <p class="text-xs font-bold uppercase tracking-wider text-gray-500">Total Registered Members</p>
+                <p id="kpiMembers" class="text-4xl font-extrabold text-navy mt-2">0</p>
+            </div>
+            <div class="bg-white rounded-2xl shadow p-6 border-l-4 border-green-600">
+                <p class="text-xs font-bold uppercase tracking-wider text-gray-500">Online Registration</p>
+                <p id="kpiRegStatus" class="text-2xl font-bold text-green-700 mt-2">Open</p>
+            </div>
+            <div class="bg-white rounded-2xl shadow p-6 border-l-4 border-navy">
+                <p class="text-xs font-bold uppercase tracking-wider text-gray-500">Announcement Section</p>
+                <p id="kpiAnnStatus" class="text-2xl font-bold text-navy mt-2">Visible</p>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="flex space-x-2 border-b border-gray-300">
+            <button id="tabBtnMembers" onclick="switchTab('members')" class="px-5 py-2.5 font-bold text-sm rounded-t-lg bg-navy text-gold">
+                Registered Members
+            </button>
+            <button id="tabBtnControls" onclick="switchTab('controls')" class="px-5 py-2.5 font-bold text-sm rounded-t-lg bg-gray-200 text-gray-700 hover:bg-gray-300">
+                Website Controls
+            </button>
+        </div>
+
+        <!-- Tab 1: Registered Members -->
+        <section id="tabMembers" class="bg-white rounded-2xl shadow-lg p-6 space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <input type="text" id="memberSearch" oninput="renderMembers()" placeholder="Search by Membership No, Name, Batch, Phone, Email..."
+                    class="w-full md:w-96 px-4 py-2.5 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-gold text-sm">
+                <div class="flex space-x-3">
+                    <button onclick="loadAdminData()" class="px-4 py-2.5 rounded-lg border border-navy text-navy font-semibold text-sm hover:bg-navy hover:text-white transition">
+                        Refresh
+                    </button>
+                    <button onclick="exportMembersCsv()" class="px-4 py-2.5 rounded-lg bg-gold text-navy font-bold text-sm hover:bg-goldHover transition shadow">
+                        Export CSV
+                    </button>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="bg-navy text-gold">
+                            <th class="p-3 rounded-tl-lg">Membership No</th>
+                            <th class="p-3">Full Name</th>
+                            <th class="p-3">Batch</th>
+                            <th class="p-3">Phone</th>
+                            <th class="p-3">Email</th>
+                            <th class="p-3">Profession</th>
+                            <th class="p-3 rounded-tr-lg text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="membersTableBody" class="divide-y divide-gray-200">
+                        <tr><td colspan="7" class="p-6 text-center text-gray-500">Loading members...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Tab 2: Website Controls -->
+        <section id="tabControls" class="hidden bg-white rounded-2xl shadow-lg p-6 md:p-8 space-y-8">
+            <form onsubmit="saveWebsiteSettings(event)" class="space-y-6">
+
+                <!-- Toggles -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 bg-pastel p-5 rounded-xl border border-gray-200">
+                    <label class="flex items-center space-x-3 cursor-pointer">
+                        <input type="checkbox" id="ctrlShowAnnouncement" class="w-5 h-5 accent-navy">
+                        <div>
+                            <span class="font-bold text-navy block">Show Announcements Section</span>
+                            <span class="text-xs text-gray-500">Toggle visibility on the main website</span>
+                        </div>
+                    </label>
+                    <label class="flex items-center space-x-3 cursor-pointer">
+                        <input type="checkbox" id="ctrlRegistrationOpen" class="w-5 h-5 accent-navy">
+                        <div>
+                            <span class="font-bold text-navy block">Accept Online Registrations</span>
+                            <span class="text-xs text-gray-500">Uncheck to pause new Old Boy registrations</span>
+                        </div>
+                    </label>
+                </div>
+
+                <!-- Announcement Editor -->
+                <div>
+                    <h2 class="text-lg font-bold text-navy mb-4 border-b pb-2">Featured Announcement</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Title (English)</label>
+                            <input type="text" id="ctrlAnnTitleEn" class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gold focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Title (Sinhala)</label>
+                            <input type="text" id="ctrlAnnTitleSi" class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gold focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Date (English)</label>
+                            <input type="text" id="ctrlAnnDateEn" class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gold focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Date (Sinhala)</label>
+                            <input type="text" id="ctrlAnnDateSi" class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gold focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Venue (English)</label>
+                            <input type="text" id="ctrlAnnVenueEn" class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gold focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Venue (Sinhala)</label>
+                            <input type="text" id="ctrlAnnVenueSi" class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gold focus:outline-none">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Message (English)</label>
+                            <textarea id="ctrlAnnBodyEn" rows="3" class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gold focus:outline-none"></textarea>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Message (Sinhala)</label>
+                            <textarea id="ctrlAnnBodySi" rows="3" class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gold focus:outline-none"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact Info Editor -->
+                <div>
+                    <h2 class="text-lg font-bold text-navy mb-4 border-b pb-2">Footer Contact Details</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Phone Number</label>
+                            <input type="text" id="ctrlContactPhone" class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gold focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Email Address</label>
+                            <input type="email" id="ctrlContactEmail" class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gold focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Website</label>
+                            <input type="text" id="ctrlContactWebsite" class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gold focus:outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center space-x-4">
+                    <button type="submit" id="saveSettingsBtn" class="bg-navy text-white px-8 py-3 rounded-lg font-bold hover:bg-gold hover:text-navy transition shadow-md">
+                        Save & Publish Changes
+                    </button>
+                    <span id="settingsMessage" class="text-sm font-semibold"></span>
+                </div>
+            </form>
+        </section>
+    </main>
+
+    <script>
+        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby-ZDnJTdF8EOezDhDY4UBVuOHfpdAky6JmHdfpRIh18c50-MNmv-tzVqmFFnFHCx4r1w/exec";
+        let adminPin = sessionStorage.getItem("ekvoba_admin_pin") || "";
+        let allMembers = [];
+
+        function jsonpRequest(params) {
+            return new Promise((resolve, reject) => {
+                const cbName = "ekvobaCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+                const script = document.createElement("script");
+                const query = new URLSearchParams(Object.assign({}, params, { callback: cbName, t: Date.now() }));
+
+                window[cbName] = function (data) {
+                    delete window[cbName];
+                    script.remove();
+                    resolve(data);
+                };
+
+                script.onerror = function () {
+                    delete window[cbName];
+                    script.remove();
+                    reject(new Error("Network error reaching Google Apps Script."));
+                };
+
+                script.src = GOOGLE_SCRIPT_URL + "?" + query.toString();
+                document.body.appendChild(script);
+            });
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            const pin = document.getElementById("adminPinInput").value.trim();
+            const errEl = document.getElementById("loginError");
+            const btn = document.getElementById("loginBtn");
+            errEl.classList.add("hidden");
+            btn.disabled = true;
+            btn.innerText = "Verifying...";
+
+            jsonpRequest({ action: "adminLogin", pin: pin })
+                .then(res => {
+                    btn.disabled = false;
+                    btn.innerText = "Unlock Dashboard";
+                    if (res && res.status === "success") {
+                        adminPin = pin;
+                        sessionStorage.setItem("ekvoba_admin_pin", pin);
+                        showDashboard();
+                    } else {
+                        errEl.innerText = (res && res.message) ? res.message : "Invalid Admin PIN.";
+                        errEl.classList.remove("hidden");
+                    }
+                })
+                .catch(err => {
+                    btn.disabled = false;
+                    btn.innerText = "Unlock Dashboard";
+                    errEl.innerText = err.message;
+                    errEl.classList.remove("hidden");
+                });
+        }
+
+        function logoutAdmin() {
+            adminPin = "";
+            sessionStorage.removeItem("ekvoba_admin_pin");
+            document.getElementById("dashboardView").classList.add("hidden");
+            document.getElementById("logoutBtn").classList.add("hidden");
+            document.getElementById("loginView").classList.remove("hidden");
+            document.getElementById("adminPinInput").value = "";
+        }
+
+        function showDashboard() {
+            document.getElementById("loginView").classList.add("hidden");
+            document.getElementById("dashboardView").classList.remove("hidden");
+            document.getElementById("logoutBtn").classList.remove("hidden");
+            loadAdminData();
+        }
+
+        function switchTab(tab) {
+            const isMembers = tab === "members";
+            document.getElementById("tabMembers").classList.toggle("hidden", !isMembers);
+            document.getElementById("tabControls").classList.toggle("hidden", isMembers);
+
+            document.getElementById("tabBtnMembers").className = isMembers
+                ? "px-5 py-2.5 font-bold text-sm rounded-t-lg bg-navy text-gold"
+                : "px-5 py-2.5 font-bold text-sm rounded-t-lg bg-gray-200 text-gray-700 hover:bg-gray-300";
+            document.getElementById("tabBtnControls").className = !isMembers
+                ? "px-5 py-2.5 font-bold text-sm rounded-t-lg bg-navy text-gold"
+                : "px-5 py-2.5 font-bold text-sm rounded-t-lg bg-gray-200 text-gray-700 hover:bg-gray-300";
+        }
+
+        function loadAdminData() {
+            jsonpRequest({ action: "getAdminData", pin: adminPin })
+                .then(res => {
+                    if (!res || res.status !== "success") {
+                        logoutAdmin();
+                        return;
+                    }
+                    allMembers = res.members || [];
+                    document.getElementById("kpiMembers").innerText = res.count || 0;
+                    renderMembers();
+                    populateSettings(res.settings || {});
+                })
+                .catch(err => alert("Failed to load admin data: " + err.message));
+        }
+
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function renderMembers() {
+            const q = (document.getElementById("memberSearch").value || "").toLowerCase().trim();
+            const tbody = document.getElementById("membersTableBody");
+            const filtered = allMembers.filter(m =>
+                !q ||
+                m.membershipNo.toLowerCase().includes(q) ||
+                m.fullName.toLowerCase().includes(q) ||
+                m.batch.toLowerCase().includes(q) ||
+                m.phone.toLowerCase().includes(q) ||
+                m.email.toLowerCase().includes(q) ||
+                m.profession.toLowerCase().includes(q)
+            );
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="p-6 text-center text-gray-500">No matching members found.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(m => `
+                <tr class="hover:bg-pastel/60">
+                    <td class="p-3 font-bold text-navy whitespace-nowrap">${escapeHtml(m.membershipNo)}</td>
+                    <td class="p-3 font-medium">${escapeHtml(m.fullName)}</td>
+                    <td class="p-3">${escapeHtml(m.batch)}</td>
+                    <td class="p-3">${escapeHtml(m.phone)}</td>
+                    <td class="p-3">${escapeHtml(m.email)}</td>
+                    <td class="p-3">${escapeHtml(m.profession)}</td>
+                    <td class="p-3 text-right">
+                        <button onclick="deleteMember('${escapeHtml(m.membershipNo)}')" class="text-xs bg-red-100 text-red-700 hover:bg-red-600 hover:text-white px-3 py-1.5 rounded font-semibold transition">
+                            Delete
+                        </button>
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        function deleteMember(membershipNo) {
+            if (!confirm("Delete member " + membershipNo + " from the Google Sheet?")) return;
+            jsonpRequest({ action: "deleteMember", pin: adminPin, membershipNo: membershipNo })
+                .then(res => {
+                    if (res && res.status === "success") {
+                        allMembers = res.members || [];
+                        document.getElementById("kpiMembers").innerText = res.count || 0;
+                        renderMembers();
+                    } else {
+                        alert((res && res.message) || "Failed to delete member.");
+                    }
+                });
+        }
+
+        function exportMembersCsv() {
+            const headers = ["Membership No", "Timestamp", "Full Name", "Batch", "Phone", "Email", "Profession"];
+            const rows = allMembers.map(m => [m.membershipNo, m.timestamp, m.fullName, m.batch, m.phone, m.email, m.profession]);
+            const csv = [headers].concat(rows).map(r => r.map(v => '"' + String(v || "").replace(/"/g, '""') + '"').join(",")).join("\n");
+            const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "EKVOBA-Members.csv";
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function populateSettings(s) {
+            document.getElementById("ctrlShowAnnouncement").checked = s.showAnnouncement !== false;
+            document.getElementById("ctrlRegistrationOpen").checked = s.registrationOpen !== false;
+            document.getElementById("ctrlAnnTitleEn").value = s.annTitleEn || "";
+            document.getElementById("ctrlAnnTitleSi").value = s.annTitleSi || "";
+            document.getElementById("ctrlAnnDateEn").value = s.annDateEn || "";
+            document.getElementById("ctrlAnnDateSi").value = s.annDateSi || "";
+            document.getElementById("ctrlAnnVenueEn").value = s.annVenueEn || "";
+            document.getElementById("ctrlAnnVenueSi").value = s.annVenueSi || "";
+            document.getElementById("ctrlAnnBodyEn").value = s.annBodyEn || "";
+            document.getElementById("ctrlAnnBodySi").value = s.annBodySi || "";
+            document.getElementById("ctrlContactPhone").value = s.contactPhone || "";
+            document.getElementById("ctrlContactEmail").value = s.contactEmail || "";
+            document.getElementById("ctrlContactWebsite").value = s.contactWebsite || "";
+
+            document.getElementById("kpiRegStatus").innerText = s.registrationOpen !== false ? "Open" : "Paused";
+            document.getElementById("kpiRegStatus").className = s.registrationOpen !== false
+                ? "text-2xl font-bold text-green-700 mt-2"
+                : "text-2xl font-bold text-red-600 mt-2";
+            document.getElementById("kpiAnnStatus").innerText = s.showAnnouncement !== false ? "Visible" : "Hidden";
+        }
+
+        function saveWebsiteSettings(event) {
+            event.preventDefault();
+            const msg = document.getElementById("settingsMessage");
+            const btn = document.getElementById("saveSettingsBtn");
+            btn.disabled = true;
+            msg.innerText = "Saving...";
+            msg.className = "text-sm font-semibold text-gray-600";
+
+            const payload = {
+                showAnnouncement: document.getElementById("ctrlShowAnnouncement").checked,
+                registrationOpen: document.getElementById("ctrlRegistrationOpen").checked,
+                annTitleEn: document.getElementById("ctrlAnnTitleEn").value.trim(),
+                annTitleSi: document.getElementById("ctrlAnnTitleSi").value.trim(),
+                annDateEn: document.getElementById("ctrlAnnDateEn").value.trim(),
+                annDateSi: document.getElementById("ctrlAnnDateSi").value.trim(),
+                annVenueEn: document.getElementById("ctrlAnnVenueEn").value.trim(),
+                annVenueSi: document.getElementById("ctrlAnnVenueSi").value.trim(),
+                annBodyEn: document.getElementById("ctrlAnnBodyEn").value.trim(),
+                annBodySi: document.getElementById("ctrlAnnBodySi").value.trim(),
+                contactPhone: document.getElementById("ctrlContactPhone").value.trim(),
+                contactEmail: document.getElementById("ctrlContactEmail").value.trim(),
+                contactWebsite: document.getElementById("ctrlContactWebsite").value.trim()
+            };
+
+            jsonpRequest({ action: "saveSettings", pin: adminPin, payload: JSON.stringify(payload) })
+                .then(res => {
+                    btn.disabled = false;
+                    if (res && res.status === "success") {
+                        populateSettings(res.settings || payload);
+                        msg.innerText = "Saved & published to live website!";
+                        msg.className = "text-sm font-semibold text-green-700";
+                    } else {
+                        msg.innerText = (res && res.message) || "Failed to save settings.";
+                        msg.className = "text-sm font-semibold text-red-600";
+                    }
+                })
+                .catch(err => {
+                    btn.disabled = false;
+                    msg.innerText = err.message;
+                    msg.className = "text-sm font-semibold text-red-600";
+                });
+        }
+
+        if (adminPin) {
+            showDashboard();
+        }
+    </script>
+</body>
+
+</html>
