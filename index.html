@@ -683,7 +683,7 @@
             btnTextEn.classList.add('opacity-50');
             btnTextSi.classList.add('opacity-50');
             messageBox.classList.add('hidden');
-            messageBox.classList.remove('bg-green-100', 'text-green-800', 'bg-red-100', 'text-red-800');
+            messageBox.classList.remove('bg-green-100', 'text-green-800', 'bg-red-100', 'text-red-800', 'bg-amber-100', 'text-amber-900', 'border', 'border-amber-300');
 
             // Determine current language for messages
             const isSinhala = document.body.classList.contains('lang-si');
@@ -705,9 +705,18 @@
                 document.getElementById('registrationForm').reset();
             };
 
+            const showDuplicate = () => {
+                resetButton();
+                messageBox.classList.remove('hidden', 'bg-green-100', 'text-green-800', 'bg-red-100', 'text-red-800');
+                messageBox.classList.add('bg-amber-100', 'text-amber-900', 'border', 'border-amber-300');
+                messageBox.innerHTML =
+                    'Already registered with this email.<br>' +
+                    '<span class="font-sinhala">ඔබ දැනටමත් මෙම විද්‍යුත් තැපැල් ලිපිනයෙන් ලියාපදිංචි වී ඇත.</span>';
+            };
+
             const showError = () => {
                 resetButton();
-                messageBox.classList.remove('hidden');
+                messageBox.classList.remove('hidden', 'bg-amber-100', 'text-amber-900', 'border', 'border-amber-300');
                 messageBox.classList.add('bg-red-100', 'text-red-800');
                 messageBox.innerText = isSinhala
                     ? "දෝෂයක්! කරුණාකර නැවත උත්සාහ කරන්න."
@@ -724,13 +733,21 @@
             // Send data to Google Apps Script (saves to Google Sheet & emails ekvoba@gmail.com)
             fetch(GOOGLE_SCRIPT_URL, {
                 method: 'POST',
-                mode: 'no-cors',
                 headers: {
                     'Content-Type': 'text/plain;charset=utf-8'
                 },
                 body: JSON.stringify(formData)
             })
-                .then(() => {
+                .then(response => response.json())
+                .then(data => {
+                    if (data && data.status === "duplicate") {
+                        showDuplicate();
+                        return;
+                    }
+                    if (data && data.status === "error") {
+                        showError();
+                        return;
+                    }
                     showSuccess();
                     setTimeout(loadMemberCount, 1500);
                 })
