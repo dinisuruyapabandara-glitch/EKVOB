@@ -226,7 +226,7 @@
     <script>
         const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby-ZDnJTdF8EOezDhDY4UBVuOHfpdAky6JmHdfpRIh18c50-MNmv-tzVqmFFnFHCx4r1w/exec";
         // Paste your Google OAuth 2.0 Client ID here (must match GOOGLE_CLIENT_ID in google-apps-script.gs)
-        const GOOGLE_CLIENT_ID = "YOUR_GOOGLE_OAUTH_CLIENT_ID_HERE";
+        const GOOGLE_CLIENT_ID = "390533464460-qba3lngdrn1e9psamclrg9csm48v5hkh.apps.googleusercontent.com";
 
         let adminToken = sessionStorage.getItem("ekvoba_admin_token") || "";
         let adminEmail = sessionStorage.getItem("ekvoba_admin_email") || "";
@@ -256,7 +256,7 @@
         }
 
         function initGoogleSignIn() {
-            if (!GOOGLE_CLIENT_ID || GOOGLE_CLIENT_ID === "YOUR_GOOGLE_OAUTH_CLIENT_ID_HERE") {
+            if (!GOOGLE_CLIENT_ID || GOOGLE_CLIENT_ID === "390533464460-qba3lngdrn1e9psamclrg9csm48v5hkh.apps.googleusercontent.com") {
                 document.getElementById("setupNotice").classList.remove("hidden");
                 return;
             }
