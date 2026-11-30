@@ -108,6 +108,10 @@
                 class="px-5 py-2.5 font-bold text-sm rounded-t-lg bg-gray-200 text-gray-700 hover:bg-gray-300">
                 Website Controls
             </button>
+            <button id="tabBtnGallery" onclick="switchTab('gallery')"
+                class="px-5 py-2.5 font-bold text-sm rounded-t-lg bg-gray-200 text-gray-700 hover:bg-gray-300">
+                Image Gallery
+            </button>
         </div>
 
         <!-- Tab 1: Registered Members -->
@@ -178,11 +182,13 @@
 
                     <!-- Add New Announcement / News -->
                     <div class="bg-pastel p-5 rounded-xl border border-gray-200 space-y-4">
-                        <h3 class="font-bold text-navy text-sm uppercase tracking-wider">+ Add New Announcement / News</h3>
+                        <h3 class="font-bold text-navy text-sm uppercase tracking-wider">+ Add New Announcement / News
+                        </h3>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div class="md:col-span-2">
                                 <label class="block text-xs font-semibold text-gray-600 mb-1">Type</label>
-                                <select id="newItemType" class="w-full md:w-64 px-3 py-2 rounded-lg border border-gray-300 bg-white focus:ring-2 focus:ring-gold focus:outline-none">
+                                <select id="newItemType"
+                                    class="w-full md:w-64 px-3 py-2 rounded-lg border border-gray-300 bg-white focus:ring-2 focus:ring-gold focus:outline-none">
                                     <option value="announcement">Announcement (නිවේදනය)</option>
                                     <option value="news">News (පුවත්)</option>
                                 </select>
@@ -208,22 +214,27 @@
                                     class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white focus:ring-2 focus:ring-gold focus:outline-none">
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold text-gray-600 mb-1">Venue / Location (English - optional)</label>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Venue / Location (English
+                                    - optional)</label>
                                 <input type="text" id="newItemVenueEn" placeholder="e.g. School Ground"
                                     class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white focus:ring-2 focus:ring-gold focus:outline-none">
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold text-gray-600 mb-1">Venue / Location (Sinhala - optional)</label>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Venue / Location (Sinhala
+                                    - optional)</label>
                                 <input type="text" id="newItemVenueSi" placeholder="උදා: පාසල් ක්‍රීඩාංගණය"
                                     class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white focus:ring-2 focus:ring-gold focus:outline-none">
                             </div>
                             <div class="md:col-span-2">
-                                <label class="block text-xs font-semibold text-gray-600 mb-1">Message / Details (English)</label>
-                                <textarea id="newItemBodyEn" rows="3" placeholder="Write the announcement or news details..."
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Message / Details
+                                    (English)</label>
+                                <textarea id="newItemBodyEn" rows="3"
+                                    placeholder="Write the announcement or news details..."
                                     class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white focus:ring-2 focus:ring-gold focus:outline-none"></textarea>
                             </div>
                             <div class="md:col-span-2">
-                                <label class="block text-xs font-semibold text-gray-600 mb-1">Message / Details (Sinhala)</label>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Message / Details
+                                    (Sinhala)</label>
                                 <textarea id="newItemBodySi" rows="3" placeholder="නිවේදනය හෝ පුවත සිංහලෙන් ලියන්න..."
                                     class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white focus:ring-2 focus:ring-gold focus:outline-none"></textarea>
                             </div>
@@ -236,7 +247,8 @@
 
                     <!-- Existing Items List -->
                     <div>
-                        <h3 class="font-bold text-navy text-sm uppercase tracking-wider mb-3">Published &amp; Hidden Items</h3>
+                        <h3 class="font-bold text-navy text-sm uppercase tracking-wider mb-3">Published &amp; Hidden
+                            Items</h3>
                         <div id="adminAnnouncementsList" class="space-y-3">
                             <p class="text-sm text-gray-500">No announcements or news items yet.</p>
                         </div>
@@ -273,6 +285,79 @@
                     <span id="settingsMessage" class="text-sm font-semibold"></span>
                 </div>
             </form>
+        </section>
+
+        <!-- Tab 3: Image Gallery Manager -->
+        <section id="tabGallery" class="hidden bg-white rounded-2xl shadow-lg p-6 md:p-8 space-y-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b pb-4">
+                <div>
+                    <h2 class="text-lg font-bold text-navy">Event-wise Image Gallery</h2>
+                    <p class="text-xs text-gray-500">Upload photos to Google Drive organized by event, reorder, hide, or
+                        delete them.</p>
+                </div>
+                <a href="gallery.html" target="_blank"
+                    class="text-sm font-semibold text-navy border border-navy px-4 py-2 rounded-lg hover:bg-navy hover:text-white transition self-start">
+                    Open Public Gallery ↗
+                </a>
+            </div>
+
+            <!-- Upload Event Photos Form -->
+            <form onsubmit="uploadGalleryPhotos(event)"
+                class="bg-pastel p-5 rounded-xl border border-gray-200 space-y-4">
+                <h3 class="font-bold text-navy text-sm uppercase tracking-wider">+ Upload Photos to Event</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Event Name (English) *</label>
+                        <input type="text" id="galEventName" list="existingEventsList" required
+                            placeholder="e.g. First AGM 2026"
+                            class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white focus:ring-2 focus:ring-gold focus:outline-none">
+                        <datalist id="existingEventsList"></datalist>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Event Name (Sinhala -
+                            optional)</label>
+                        <input type="text" id="galEventNameSi" placeholder="උදා: පළමු වාර්ෂික මහා සභා රැස්වීම 2026"
+                            class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white focus:ring-2 focus:ring-gold focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Event Date (optional)</label>
+                        <input type="text" id="galEventDate" placeholder="e.g. 30th November 2026"
+                            class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white focus:ring-2 focus:ring-gold focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Caption (optional)</label>
+                        <input type="text" id="galCaption" placeholder="e.g. Opening ceremony at school hall"
+                            class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white focus:ring-2 focus:ring-gold focus:outline-none">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Select Image(s) *</label>
+                        <input type="file" id="galFiles" accept="image/*" multiple required
+                            class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white text-sm">
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button type="submit" id="galUploadBtn"
+                        class="bg-navy text-white px-6 py-2.5 rounded-lg font-bold text-sm hover:bg-gold hover:text-navy transition shadow">
+                        Upload Photo(s)
+                    </button>
+                    <span id="galUploadStatus" class="text-sm font-semibold"></span>
+                </div>
+            </form>
+
+            <!-- Filter & Organize Gallery Items -->
+            <div class="space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <h3 class="font-bold text-navy text-sm uppercase tracking-wider">Manage &amp; Organize Uploaded
+                        Photos</h3>
+                    <select id="galFilterEvent" onchange="renderAdminGallery()"
+                        class="px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white">
+                        <option value="ALL">All Events</option>
+                    </select>
+                </div>
+                <div id="adminGalleryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <p class="text-sm text-gray-500 col-span-full">No gallery photos uploaded yet.</p>
+                </div>
+            </div>
         </section>
     </main>
 
@@ -370,16 +455,22 @@
 
         function switchTab(tab) {
             const isMembers = tab === "members";
-            document.getElementById("tabMembers").classList.toggle("hidden", !isMembers);
-            document.getElementById("tabControls").classList.toggle("hidden", isMembers);
+            const isControls = tab === "controls";
+            const isGallery = tab === "gallery";
 
-            document.getElementById("tabBtnMembers").className = isMembers
-                ? "px-5 py-2.5 font-bold text-sm rounded-t-lg bg-navy text-gold"
-                : "px-5 py-2.5 font-bold text-sm rounded-t-lg bg-gray-200 text-gray-700 hover:bg-gray-300";
-            document.getElementById("tabBtnControls").className = !isMembers
-                ? "px-5 py-2.5 font-bold text-sm rounded-t-lg bg-navy text-gold"
-                : "px-5 py-2.5 font-bold text-sm rounded-t-lg bg-gray-200 text-gray-700 hover:bg-gray-300";
+            document.getElementById("tabMembers").classList.toggle("hidden", !isMembers);
+            document.getElementById("tabControls").classList.toggle("hidden", !isControls);
+            document.getElementById("tabGallery").classList.toggle("hidden", !isGallery);
+
+            const activeCls = "px-5 py-2.5 font-bold text-sm rounded-t-lg bg-navy text-gold";
+            const idleCls = "px-5 py-2.5 font-bold text-sm rounded-t-lg bg-gray-200 text-gray-700 hover:bg-gray-300";
+
+            document.getElementById("tabBtnMembers").className = isMembers ? activeCls : idleCls;
+            document.getElementById("tabBtnControls").className = isControls ? activeCls : idleCls;
+            document.getElementById("tabBtnGallery").className = isGallery ? activeCls : idleCls;
         }
+
+        let galleryItems = [];
 
         function loadAdminData() {
             jsonpRequest({ action: "getAdminData", idToken: adminToken })
@@ -394,11 +485,172 @@
                         return;
                     }
                     allMembers = res.members || [];
+                    galleryItems = res.gallery || [];
                     document.getElementById("kpiMembers").innerText = res.count || 0;
                     renderMembers();
                     populateSettings(res.settings || {});
+                    renderAdminGallery();
                 })
                 .catch(err => alert("Failed to load admin data: " + err.message));
+        }
+
+        function compressImageFile(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error("Failed to read file."));
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onerror = () => reject(new Error("Invalid image file."));
+                    img.onload = () => {
+                        const maxDim = 1600;
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxDim || h > maxDim) {
+                            if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+                        }
+                        const canvas = document.createElement("canvas");
+                        canvas.width = w;
+                        canvas.height = h;
+                        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+                        const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+                        resolve(dataUrl.split(",")[1]);
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function uploadGalleryPhotos(event) {
+            event.preventDefault();
+            const files = document.getElementById("galFiles").files;
+            const eventName = document.getElementById("galEventName").value.trim();
+            const eventNameSi = document.getElementById("galEventNameSi").value.trim();
+            const eventDate = document.getElementById("galEventDate").value.trim();
+            const caption = document.getElementById("galCaption").value.trim();
+            const btn = document.getElementById("galUploadBtn");
+            const statusEl = document.getElementById("galUploadStatus");
+
+            if (!files || files.length === 0) return;
+
+            btn.disabled = true;
+            try {
+                for (let i = 0; i < files.length; i++) {
+                    statusEl.innerText = `Uploading ${i + 1} of ${files.length}...`;
+                    statusEl.className = "text-sm font-semibold text-gray-600";
+                    const base64Data = await compressImageFile(files[i]);
+                    const res = await jsonpRequest({
+                        action: "uploadGalleryImage",
+                        idToken: adminToken,
+                        eventName: eventName,
+                        eventNameSi: eventNameSi,
+                        eventDate: eventDate,
+                        caption: caption,
+                        fileName: files[i].name.replace(/\.[^.]+$/, "") + ".jpg",
+                        mimeType: "image/jpeg",
+                        base64Data: base64Data
+                    });
+                    if (!res || res.status !== "success") {
+                        throw new Error((res && res.message) || "Upload failed.");
+                    }
+                    galleryItems = res.gallery || [];
+                }
+                document.getElementById("galFiles").value = "";
+                document.getElementById("galCaption").value = "";
+                renderAdminGallery();
+                statusEl.innerText = `Uploaded ${files.length} photo(s) to "${eventName}"!`;
+                statusEl.className = "text-sm font-semibold text-green-700";
+            } catch (err) {
+                statusEl.innerText = err.message;
+                statusEl.className = "text-sm font-semibold text-red-600";
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function renderAdminGallery() {
+            const events = [];
+            const seen = {};
+            galleryItems.forEach(it => {
+                const name = it.eventName || "General";
+                if (!seen[name]) { seen[name] = true; events.push(name); }
+            });
+
+            document.getElementById("existingEventsList").innerHTML = events.map(ev => `<option value="${escapeHtml(ev)}">`).join("");
+
+            const filterSelect = document.getElementById("galFilterEvent");
+            const prevVal = filterSelect.value || "ALL";
+            filterSelect.innerHTML = '<option value="ALL">All Events</option>' +
+                events.map(ev => `<option value="${escapeHtml(ev)}">${escapeHtml(ev)}</option>`).join("");
+            if (events.includes(prevVal)) filterSelect.value = prevVal;
+
+            const activeFilter = filterSelect.value;
+            const list = activeFilter === "ALL"
+                ? galleryItems
+                : galleryItems.filter(it => (it.eventName || "General") === activeFilter);
+
+            const grid = document.getElementById("adminGalleryGrid");
+            if (list.length === 0) {
+                grid.innerHTML = '<p class="text-sm text-gray-500 col-span-full">No gallery photos uploaded yet.</p>';
+                return;
+            }
+
+            grid.innerHTML = list.map(it => `
+                <div class="rounded-xl border ${it.visible ? 'bg-white border-gray-200' : 'bg-gray-100 border-gray-300 opacity-75'} overflow-hidden shadow-sm flex flex-col">
+                    <div class="aspect-[4/3] bg-gray-100 relative">
+                        <img src="${escapeHtml(it.imageUrl)}" alt="${escapeHtml(it.caption)}" class="w-full h-full object-cover">
+                        <span class="absolute top-2 left-2 text-xs font-bold px-2.5 py-0.5 rounded-full ${it.visible ? 'bg-green-600 text-white' : 'bg-gray-700 text-white'}">
+                            ${it.visible ? 'Visible' : 'Hidden'}
+                        </span>
+                    </div>
+                    <div class="p-3 flex-1 space-y-1">
+                        <div class="text-xs font-bold text-gold uppercase tracking-wider">${escapeHtml(it.eventName)}</div>
+                        ${it.caption ? `<p class="text-sm text-navy font-medium truncate">${escapeHtml(it.caption)}</p>` : ''}
+                    </div>
+                    <div class="p-3 pt-0 flex flex-wrap gap-1.5">
+                        <button type="button" onclick="moveGallery('${escapeHtml(it.id)}', 'up')" class="px-2.5 py-1 rounded text-xs font-semibold border border-gray-300 hover:bg-navy hover:text-white transition" title="Move Up">↑</button>
+                        <button type="button" onclick="moveGallery('${escapeHtml(it.id)}', 'down')" class="px-2.5 py-1 rounded text-xs font-semibold border border-gray-300 hover:bg-navy hover:text-white transition" title="Move Down">↓</button>
+                        <button type="button" onclick="toggleGallery('${escapeHtml(it.id)}')" class="px-2.5 py-1 rounded text-xs font-semibold border ${it.visible ? 'border-amber-600 text-amber-700 hover:bg-amber-600 hover:text-white' : 'border-green-600 text-green-700 hover:bg-green-600 hover:text-white'} transition">
+                            ${it.visible ? 'Hide' : 'Show'}
+                        </button>
+                        <button type="button" onclick="deleteGallery('${escapeHtml(it.id)}')" class="ml-auto px-2.5 py-1 rounded text-xs font-semibold bg-red-100 text-red-700 hover:bg-red-600 hover:text-white transition">
+                            Delete
+                        </button>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        function moveGallery(id, direction) {
+            jsonpRequest({ action: "moveGalleryItem", idToken: adminToken, id: id, direction: direction })
+                .then(res => {
+                    if (res && res.status === "success") {
+                        galleryItems = res.gallery || [];
+                        renderAdminGallery();
+                    }
+                });
+        }
+
+        function toggleGallery(id) {
+            jsonpRequest({ action: "toggleGalleryItem", idToken: adminToken, id: id })
+                .then(res => {
+                    if (res && res.status === "success") {
+                        galleryItems = res.gallery || [];
+                        renderAdminGallery();
+                    }
+                });
+        }
+
+        function deleteGallery(id) {
+            if (!confirm("Delete this photo from the gallery and move it to Google Drive Trash?")) return;
+            jsonpRequest({ action: "deleteGalleryItem", idToken: adminToken, id: id })
+                .then(res => {
+                    if (res && res.status === "success") {
+                        galleryItems = res.gallery || [];
+                        renderAdminGallery();
+                    }
+                });
         }
 
         function escapeHtml(str) {
