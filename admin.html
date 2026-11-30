@@ -7,6 +7,7 @@
     <title>Admin Dashboard - EKVOBA</title>
     <link rel="icon" type="image/jpeg" href="ekvoba-logo.jpg">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
     <script>
         tailwind.config = {
             theme: {
@@ -40,6 +41,7 @@
                 </div>
             </div>
             <div class="flex items-center space-x-3">
+                <span id="adminUserBadge" class="hidden text-xs sm:text-sm text-gold bg-white/10 px-3 py-1 rounded-full border border-gold/30"></span>
                 <a href="index.html" target="_blank" class="text-sm text-gray-200 hover:text-gold transition px-3 py-1.5 rounded border border-gray-700 hover:border-gold">
                     View Website ↗
                 </a>
@@ -50,26 +52,20 @@
         </div>
     </nav>
 
-    <!-- Login View -->
+    <!-- Login View (Google Account Only) -->
     <main id="loginView" class="flex-1 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-xl border-t-4 border-gold p-8 max-w-md w-full">
-            <div class="text-center mb-6">
-                <img src="ekvoba-logo.jpg" alt="EKVOBA Logo" class="w-20 h-20 mx-auto rounded-full border-2 border-gold bg-white p-1 object-contain mb-3">
-                <h1 class="text-2xl font-bold text-navy">EKVOBA Admin Login</h1>
-                <p class="text-sm text-gray-500 mt-1">Enter your Admin PIN to manage members & website settings.</p>
-            </div>
+        <div class="bg-white rounded-2xl shadow-xl border-t-4 border-gold p-8 max-w-md w-full text-center">
+            <img src="ekvoba-logo.jpg" alt="EKVOBA Logo" class="w-20 h-20 mx-auto rounded-full border-2 border-gold bg-white p-1 object-contain mb-3">
+            <h1 class="text-2xl font-bold text-navy">EKVOBA Admin Login</h1>
+            <p class="text-sm text-gray-500 mt-1 mb-6">Sign in with an authorized EKVOBA Google Account to manage members & website settings.</p>
 
-            <form onsubmit="handleLogin(event)" class="space-y-4">
-                <div>
-                    <label class="block text-sm font-semibold text-navy mb-1">Admin PIN</label>
-                    <input type="password" id="adminPinInput" required placeholder="Enter Admin PIN"
-                        class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-gold">
-                </div>
-                <button type="submit" id="loginBtn" class="w-full bg-navy text-white py-3 rounded-lg font-bold hover:bg-gold hover:text-navy transition shadow-md">
-                    Unlock Dashboard
-                </button>
-                <div id="loginError" class="hidden text-sm text-red-700 bg-red-100 p-3 rounded-lg text-center font-medium"></div>
-            </form>
+            <div id="googleBtnContainer" class="flex justify-center my-4"></div>
+
+            <div id="setupNotice" class="hidden text-xs text-amber-800 bg-amber-50 border border-amber-300 p-3 rounded-lg text-left mt-4">
+                <strong>Setup Required:</strong> Set <code>GOOGLE_CLIENT_ID</code> in both <code>admin.html</code> and <code>google-apps-script.gs</code> to enable Google Sign-In.
+            </div>
+            <div id="loginStatus" class="hidden text-sm text-navy bg-pastel p-3 rounded-lg font-medium mt-4"></div>
+            <div id="loginError" class="hidden text-sm text-red-700 bg-red-100 p-3 rounded-lg font-medium mt-4"></div>
         </div>
     </main>
 
@@ -229,7 +225,11 @@
 
     <script>
         const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby-ZDnJTdF8EOezDhDY4UBVuOHfpdAky6JmHdfpRIh18c50-MNmv-tzVqmFFnFHCx4r1w/exec";
-        let adminPin = sessionStorage.getItem("ekvoba_admin_pin") || "";
+        // Paste your Google OAuth 2.0 Client ID here (must match GOOGLE_CLIENT_ID in google-apps-script.gs)
+        const GOOGLE_CLIENT_ID = "YOUR_GOOGLE_OAUTH_CLIENT_ID_HERE";
+
+        let adminToken = sessionStorage.getItem("ekvoba_admin_token") || "";
+        let adminEmail = sessionStorage.getItem("ekvoba_admin_email") || "";
         let allMembers = [];
 
         function jsonpRequest(params) {
@@ -255,49 +255,75 @@
             });
         }
 
-        function handleLogin(event) {
-            event.preventDefault();
-            const pin = document.getElementById("adminPinInput").value.trim();
-            const errEl = document.getElementById("loginError");
-            const btn = document.getElementById("loginBtn");
-            errEl.classList.add("hidden");
-            btn.disabled = true;
-            btn.innerText = "Verifying...";
+        function initGoogleSignIn() {
+            if (!GOOGLE_CLIENT_ID || GOOGLE_CLIENT_ID === "YOUR_GOOGLE_OAUTH_CLIENT_ID_HERE") {
+                document.getElementById("setupNotice").classList.remove("hidden");
+                return;
+            }
+            if (typeof google === "undefined" || !google.accounts || !google.accounts.id) {
+                setTimeout(initGoogleSignIn, 300);
+                return;
+            }
+            google.accounts.id.initialize({
+                client_id: GOOGLE_CLIENT_ID,
+                callback: handleGoogleCredentialResponse
+            });
+            google.accounts.id.renderButton(
+                document.getElementById("googleBtnContainer"),
+                { theme: "filled_blue", size: "large", shape: "pill", text: "signin_with", width: 280 }
+            );
+        }
 
-            jsonpRequest({ action: "adminLogin", pin: pin })
+        function handleGoogleCredentialResponse(response) {
+            const errEl = document.getElementById("loginError");
+            const statusEl = document.getElementById("loginStatus");
+            errEl.classList.add("hidden");
+            statusEl.innerText = "Verifying Google Account...";
+            statusEl.classList.remove("hidden");
+
+            const idToken = response.credential;
+            jsonpRequest({ action: "adminLogin", idToken: idToken })
                 .then(res => {
-                    btn.disabled = false;
-                    btn.innerText = "Unlock Dashboard";
+                    statusEl.classList.add("hidden");
                     if (res && res.status === "success") {
-                        adminPin = pin;
-                        sessionStorage.setItem("ekvoba_admin_pin", pin);
+                        adminToken = idToken;
+                        adminEmail = (res.user && res.user.email) ? res.user.email : "Admin";
+                        sessionStorage.setItem("ekvoba_admin_token", adminToken);
+                        sessionStorage.setItem("ekvoba_admin_email", adminEmail);
                         showDashboard();
                     } else {
-                        errEl.innerText = (res && res.message) ? res.message : "Invalid Admin PIN.";
+                        errEl.innerText = (res && res.message) ? res.message : "Unauthorized Google Account.";
                         errEl.classList.remove("hidden");
                     }
                 })
                 .catch(err => {
-                    btn.disabled = false;
-                    btn.innerText = "Unlock Dashboard";
+                    statusEl.classList.add("hidden");
                     errEl.innerText = err.message;
                     errEl.classList.remove("hidden");
                 });
         }
 
         function logoutAdmin() {
-            adminPin = "";
-            sessionStorage.removeItem("ekvoba_admin_pin");
+            adminToken = "";
+            adminEmail = "";
+            sessionStorage.removeItem("ekvoba_admin_token");
+            sessionStorage.removeItem("ekvoba_admin_email");
+            if (typeof google !== "undefined" && google.accounts && google.accounts.id) {
+                google.accounts.id.disableAutoSelect();
+            }
             document.getElementById("dashboardView").classList.add("hidden");
             document.getElementById("logoutBtn").classList.add("hidden");
+            document.getElementById("adminUserBadge").classList.add("hidden");
             document.getElementById("loginView").classList.remove("hidden");
-            document.getElementById("adminPinInput").value = "";
         }
 
         function showDashboard() {
             document.getElementById("loginView").classList.add("hidden");
             document.getElementById("dashboardView").classList.remove("hidden");
             document.getElementById("logoutBtn").classList.remove("hidden");
+            const badge = document.getElementById("adminUserBadge");
+            badge.innerText = adminEmail || "Admin";
+            badge.classList.remove("hidden");
             loadAdminData();
         }
 
@@ -315,10 +341,15 @@
         }
 
         function loadAdminData() {
-            jsonpRequest({ action: "getAdminData", pin: adminPin })
+            jsonpRequest({ action: "getAdminData", idToken: adminToken })
                 .then(res => {
                     if (!res || res.status !== "success") {
                         logoutAdmin();
+                        if (res && res.message) {
+                            const errEl = document.getElementById("loginError");
+                            errEl.innerText = res.message;
+                            errEl.classList.remove("hidden");
+                        }
                         return;
                     }
                     allMembers = res.members || [];
@@ -374,7 +405,7 @@
 
         function deleteMember(membershipNo) {
             if (!confirm("Delete member " + membershipNo + " from the Google Sheet?")) return;
-            jsonpRequest({ action: "deleteMember", pin: adminPin, membershipNo: membershipNo })
+            jsonpRequest({ action: "deleteMember", idToken: adminToken, membershipNo: membershipNo })
                 .then(res => {
                     if (res && res.status === "success") {
                         allMembers = res.members || [];
@@ -445,7 +476,7 @@
                 contactWebsite: document.getElementById("ctrlContactWebsite").value.trim()
             };
 
-            jsonpRequest({ action: "saveSettings", pin: adminPin, payload: JSON.stringify(payload) })
+            jsonpRequest({ action: "saveSettings", idToken: adminToken, payload: JSON.stringify(payload) })
                 .then(res => {
                     btn.disabled = false;
                     if (res && res.status === "success") {
@@ -464,9 +495,12 @@
                 });
         }
 
-        if (adminPin) {
-            showDashboard();
-        }
+        window.addEventListener("load", function () {
+            initGoogleSignIn();
+            if (adminToken) {
+                showDashboard();
+            }
+        });
     </script>
 </body>
 
