@@ -285,10 +285,6 @@
         }
 
         function initGoogleSignIn() {
-            if (!GOOGLE_CLIENT_ID || GOOGLE_CLIENT_ID === "390533464460-qba3lngdrn1e9psamclrg9csm48v5hkh.apps.googleusercontent.com") {
-                document.getElementById("setupNotice").classList.remove("hidden");
-                return;
-            }
             if (typeof google === "undefined" || !google.accounts || !google.accounts.id) {
                 setTimeout(initGoogleSignIn, 300);
                 return;
