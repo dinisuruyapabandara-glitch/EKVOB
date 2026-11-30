@@ -243,6 +243,12 @@
                                     class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white focus:ring-2 focus:ring-gold focus:outline-none"></textarea>
                             </div>
                         </div>
+                        <label class="flex items-center space-x-2.5 cursor-pointer pt-1">
+                            <input type="checkbox" id="newItemSendEmail" class="w-4 h-4 accent-navy">
+                            <span class="text-sm font-semibold text-navy">
+                                Send email notification to all registered members <span class="text-xs font-normal text-gray-500">(from ekvoba@gmail.com)</span>
+                            </span>
+                        </label>
                         <button type="button" onclick="addAnnouncementItem()"
                             class="bg-gold text-navy px-5 py-2.5 rounded-lg font-bold text-sm hover:bg-goldHover transition shadow">
                             + Add &amp; Publish Item
@@ -940,6 +946,10 @@
                             <p class="text-sm text-gray-600 line-clamp-2">${escapeHtml(item.bodyEn || item.bodySi || '')}</p>
                         </div>
                         <div class="flex items-center space-x-2 flex-shrink-0">
+                            <button type="button" onclick="sendAnnouncementEmail(${idx})"
+                                class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-navy text-gold hover:bg-gold hover:text-navy transition">
+                                Send Email
+                            </button>
                             <button type="button" onclick="toggleAnnouncementVisibility(${idx})"
                                 class="px-3 py-1.5 rounded-lg text-xs font-semibold border ${isHidden ? 'border-green-600 text-green-700 hover:bg-green-600 hover:text-white' : 'border-amber-600 text-amber-700 hover:bg-amber-600 hover:text-white'} transition">
                                 ${isHidden ? 'Show' : 'Hide'}
@@ -954,18 +964,84 @@
             }).join("");
         }
 
+        function dispatchAnnouncementEmail(item) {
+            const recipients = [];
+            const seen = {};
+            allMembers.forEach(m => {
+                const email = String(m.email || "").trim();
+                const key = email.toLowerCase();
+                if (email && email.includes("@") && !seen[key]) {
+                    seen[key] = true;
+                    recipients.push({ email: email, fullName: m.fullName, membershipNo: m.membershipNo });
+                }
+            });
+
+            if (recipients.length === 0) {
+                alert("No registered members with valid email addresses found.");
+                return Promise.resolve();
+            }
+
+            const label = item.type === "news" ? "EKVOBA News" : "EKVOBA Announcement";
+            const subject = label + ": " + (item.titleEn || item.titleSi || "Update");
+            const parts = [];
+            if (item.titleEn) parts.push(item.titleEn);
+            if (item.titleSi) parts.push(item.titleSi);
+            if (item.dateEn || item.dateSi) parts.push("Date: " + [item.dateEn, item.dateSi].filter(Boolean).join(" / "));
+            if (item.venueEn || item.venueSi) parts.push("Venue: " + [item.venueEn, item.venueSi].filter(Boolean).join(" / "));
+            if (item.bodyEn) parts.push("\n" + item.bodyEn);
+            if (item.bodySi) parts.push("\n" + item.bodySi);
+
+            const msgEl = document.getElementById("settingsMessage");
+            msgEl.innerText = `Sending email to ${recipients.length} member(s)...`;
+            msgEl.className = "text-sm font-semibold text-gray-600";
+
+            return jsonpRequest({
+                action: "sendBulkEmail",
+                idToken: adminToken,
+                subject: subject,
+                message: parts.join("\n"),
+                recipients: recipients
+            }).then(res => {
+                if (res && res.status === "success") {
+                    msgEl.innerText = `Published & emailed ${res.sentCount} member(s)` + (res.failedCount ? ` (${res.failedCount} failed)` : "!");
+                    msgEl.className = "text-sm font-semibold text-green-700";
+                } else {
+                    msgEl.innerText = (res && res.message) || "Failed to send email notification.";
+                    msgEl.className = "text-sm font-semibold text-red-600";
+                }
+            }).catch(err => {
+                msgEl.innerText = err.message;
+                msgEl.className = "text-sm font-semibold text-red-600";
+            });
+        }
+
+        function sendAnnouncementEmail(index) {
+            const item = currentAnnouncements[index];
+            if (!item) return;
+            const validCount = allMembers.filter(m => m.email && m.email.includes("@")).length;
+            if (validCount === 0) {
+                alert("No registered members with valid email addresses found.");
+                return;
+            }
+            if (!confirm(`Send "${item.titleEn || item.titleSi}" via email (from ekvoba@gmail.com) to ${validCount} registered member(s)?`)) {
+                return;
+            }
+            dispatchAnnouncementEmail(item);
+        }
+
         function addAnnouncementItem() {
             const titleEn = document.getElementById("newItemTitleEn").value.trim();
             const titleSi = document.getElementById("newItemTitleSi").value.trim();
             const bodyEn = document.getElementById("newItemBodyEn").value.trim();
             const bodySi = document.getElementById("newItemBodySi").value.trim();
+            const shouldSendEmail = document.getElementById("newItemSendEmail").checked;
 
             if (!titleEn && !titleSi) {
                 alert("Please enter a Title (English or Sinhala).");
                 return;
             }
 
-            currentAnnouncements.unshift({
+            const newItem = {
                 id: "item-" + Date.now(),
                 type: document.getElementById("newItemType").value,
                 visible: true,
@@ -977,13 +1053,19 @@
                 venueSi: document.getElementById("newItemVenueSi").value.trim(),
                 bodyEn: bodyEn,
                 bodySi: bodySi
-            });
+            };
+
+            currentAnnouncements.unshift(newItem);
 
             ["newItemTitleEn", "newItemTitleSi", "newItemDateEn", "newItemDateSi", "newItemVenueEn", "newItemVenueSi", "newItemBodyEn", "newItemBodySi"]
                 .forEach(id => { document.getElementById(id).value = ""; });
+            document.getElementById("newItemSendEmail").checked = false;
 
             renderAdminAnnouncements();
             persistSettings("Added & published!");
+            if (shouldSendEmail) {
+                dispatchAnnouncementEmail(newItem);
+            }
         }
 
         function toggleAnnouncementVisibility(index) {
