@@ -243,18 +243,20 @@
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center mb-14">
                 <h2 class="text-3xl md:text-4xl font-bold text-navy mb-4 relative inline-block">
-                    <span class="en-text">Announcements</span>
-                    <span class="si-text">නිවේදන</span>
+                    <span class="en-text">Announcements &amp; News</span>
+                    <span class="si-text">නිවේදන සහ පුවත්</span>
                     <div class="h-1 w-1/2 bg-gold mx-auto mt-2 rounded"></div>
                 </h2>
                 <p class="text-gray-600 max-w-2xl mx-auto mt-2">
-                    <span class="en-text">Stay informed with the latest official notices, meetings, and upcoming events
+                    <span class="en-text">Stay informed with the latest official notices, news, meetings, and upcoming events
                         from EKVOBA.</span>
-                    <span class="si-text">EKVOBA හි නවතම නිල නිවේදන, රැස්වීම් සහ ඉදිරි වැඩසටහන් පිළිබඳව දැනුවත්
+                    <span class="si-text">EKVOBA හි නවතම නිල නිවේදන, පුවත්, රැස්වීම් සහ ඉදිරි වැඩසටහන් පිළිබඳව දැනුවත්
                         වන්න.</span>
                 </p>
             </div>
 
+            <!-- Announcements & News List -->
+            <div id="announcementsList" class="space-y-8">
             <!-- Featured First Announcement: First AGM -->
             <div
                 class="bg-gradient-to-br from-navy via-[#0F2442] to-navy rounded-2xl shadow-2xl overflow-hidden border-2 border-gold">
@@ -330,6 +332,7 @@
                         </a>
                     </div>
                 </div>
+            </div>
             </div>
         </div>
     </section>
@@ -765,20 +768,88 @@
             }
             if (data && data.settings) {
                 const s = data.settings;
-                const setText = (id, val) => {
-                    const el = document.getElementById(id);
-                    if (el && val) el.innerText = val;
-                };
+                const esc = (str) => String(str || "")
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;");
+
                 const annSection = document.getElementById('announcements');
-                if (annSection) annSection.style.display = (s.showAnnouncement === false) ? 'none' : '';
-                setText('annTitleEn', s.annTitleEn);
-                setText('annTitleSi', s.annTitleSi);
-                setText('annDateEn', s.annDateEn);
-                setText('annDateSi', s.annDateSi);
-                setText('annVenueEn', s.annVenueEn);
-                setText('annVenueSi', s.annVenueSi);
-                setText('annBodyEn', s.annBodyEn);
-                setText('annBodySi', s.annBodySi);
+                const annList = document.getElementById('announcementsList');
+
+                if (Array.isArray(s.announcements) && annList) {
+                    const visibleItems = s.announcements.filter(item => item && item.visible !== false);
+                    if (s.showAnnouncement === false || visibleItems.length === 0) {
+                        if (annSection) annSection.style.display = 'none';
+                    } else {
+                        if (annSection) annSection.style.display = '';
+                        annList.innerHTML = visibleItems.map(item => {
+                            const isNews = item.type === 'news';
+                            const badgeEn = isNews ? 'EKVOBA News' : 'Official Announcement';
+                            const badgeSi = isNews ? 'EKVOBA පුවත්' : 'නිල නිවේදනය';
+                            return `
+                                <div class="bg-gradient-to-br from-navy via-[#0F2442] to-navy rounded-2xl shadow-2xl overflow-hidden border-2 border-gold">
+                                    <div class="p-8 md:p-10 flex flex-col md:flex-row gap-8 items-start md:items-center justify-between">
+                                        <div class="flex-1 text-center md:text-left">
+                                            <div class="inline-flex items-center space-x-2 bg-gold/20 border border-gold/40 text-gold text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-4">
+                                                <span class="w-2 h-2 rounded-full bg-gold animate-pulse"></span>
+                                                <span class="en-text">${badgeEn}</span>
+                                                <span class="si-text">${badgeSi}</span>
+                                            </div>
+                                            <h3 class="text-2xl md:text-3xl font-bold text-white mb-3">
+                                                <span class="en-text">${esc(item.titleEn || item.titleSi)}</span>
+                                                <span class="si-text">${esc(item.titleSi || item.titleEn)}</span>
+                                            </h3>
+                                            <p class="text-gray-300 leading-relaxed mb-6">
+                                                <span class="en-text">${esc(item.bodyEn || item.bodySi)}</span>
+                                                <span class="si-text">${esc(item.bodySi || item.bodyEn)}</span>
+                                            </p>
+                                            <div class="flex flex-wrap justify-center md:justify-start gap-4 text-sm text-gray-200">
+                                                ${(item.dateEn || item.dateSi) ? `
+                                                <div class="flex items-center bg-white/10 px-4 py-2 rounded-lg">
+                                                    <svg class="w-5 h-5 text-gold mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                                    </svg>
+                                                    <span class="en-text">${esc(item.dateEn || item.dateSi)}</span>
+                                                    <span class="si-text">${esc(item.dateSi || item.dateEn)}</span>
+                                                </div>` : ''}
+                                                ${(item.venueEn || item.venueSi) ? `
+                                                <div class="flex items-center bg-white/10 px-4 py-2 rounded-lg">
+                                                    <svg class="w-5 h-5 text-gold mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                    </svg>
+                                                    <span class="en-text">${esc(item.venueEn || item.venueSi)}</span>
+                                                    <span class="si-text">${esc(item.venueSi || item.venueEn)}</span>
+                                                </div>` : ''}
+                                            </div>
+                                        </div>
+                                        <div class="flex-shrink-0 mx-auto md:mx-0">
+                                            <a href="#join" class="inline-block bg-gold text-navy px-6 py-3 rounded-full font-bold hover:bg-goldHover transition shadow-lg whitespace-nowrap">
+                                                <span class="en-text">Register Now</span>
+                                                <span class="si-text">ලියාපදිංචි වන්න</span>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('');
+                    }
+                } else {
+                    const setText = (id, val) => {
+                        const el = document.getElementById(id);
+                        if (el && val) el.innerText = val;
+                    };
+                    if (annSection) annSection.style.display = (s.showAnnouncement === false) ? 'none' : '';
+                    setText('annTitleEn', s.annTitleEn);
+                    setText('annTitleSi', s.annTitleSi);
+                    setText('annDateEn', s.annDateEn);
+                    setText('annDateSi', s.annDateSi);
+                    setText('annVenueEn', s.annVenueEn);
+                    setText('annVenueSi', s.annVenueSi);
+                    setText('annBodyEn', s.annBodyEn);
+                    setText('annBodySi', s.annBodySi);
+                }
 
                 if (s.contactPhone) {
                     const p = document.getElementById('contactPhoneLink');
