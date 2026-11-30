@@ -262,25 +262,17 @@
         let allMembers = [];
 
         function jsonpRequest(params) {
-            return new Promise((resolve, reject) => {
-                const cbName = "ekvobaCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
-                const script = document.createElement("script");
-                const query = new URLSearchParams(Object.assign({}, params, { callback: cbName, t: Date.now() }));
-
-                window[cbName] = function (data) {
-                    delete window[cbName];
-                    script.remove();
-                    resolve(data);
-                };
-
-                script.onerror = function () {
-                    delete window[cbName];
-                    script.remove();
-                    reject(new Error("Network error reaching Google Apps Script."));
-                };
-
-                script.src = GOOGLE_SCRIPT_URL + "?" + query.toString();
-                document.body.appendChild(script);
+            return fetch(GOOGLE_SCRIPT_URL, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "text/plain;charset=utf-8"
+                },
+                body: JSON.stringify(params)
+            }).then(res => {
+                if (!res.ok) {
+                    throw new Error("HTTP " + res.status + " from Google Apps Script.");
+                }
+                return res.json();
             });
         }
 
