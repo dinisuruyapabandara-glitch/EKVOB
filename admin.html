@@ -184,9 +184,9 @@
                 <div class="space-y-6">
                     <h2 class="text-lg font-bold text-navy border-b pb-2">Announcements &amp; News Manager</h2>
 
-                    <!-- Add New Announcement / News -->
-                    <div class="bg-pastel p-5 rounded-xl border border-gray-200 space-y-4">
-                        <h3 class="font-bold text-navy text-sm uppercase tracking-wider">+ Add New Announcement / News
+                    <!-- Add / Edit Announcement / News -->
+                    <div id="annEditorCard" class="bg-pastel p-5 rounded-xl border border-gray-200 space-y-4">
+                        <h3 id="annFormHeading" class="font-bold text-navy text-sm uppercase tracking-wider">+ Add New Announcement / News
                         </h3>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div class="md:col-span-2">
@@ -245,6 +245,13 @@
                             <div class="md:col-span-2">
                                 <label class="block text-xs font-semibold text-gray-600 mb-1">Announcement / News Image
                                     (optional)</label>
+                                <div id="editImagePreviewWrap" class="hidden mb-2 flex items-center space-x-3 bg-white p-2 rounded-lg border border-gray-200">
+                                    <img id="editImageThumb" src="" alt="" class="w-16 h-12 object-cover rounded border">
+                                    <label class="flex items-center space-x-2 text-xs text-red-700 font-semibold cursor-pointer">
+                                        <input type="checkbox" id="removeExistingImage" class="w-4 h-4 accent-red-600">
+                                        <span>Remove current image</span>
+                                    </label>
+                                </div>
                                 <input type="file" id="newItemImage" accept="image/*"
                                     class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white text-sm">
                             </div>
@@ -256,10 +263,16 @@
                                     class="text-xs font-normal text-gray-500">(from ekvoba@gmail.com)</span>
                             </span>
                         </label>
-                        <button type="button" id="addAnnBtn" onclick="addAnnouncementItem()"
-                            class="bg-gold text-navy px-5 py-2.5 rounded-lg font-bold text-sm hover:bg-goldHover transition shadow">
-                            + Add &amp; Publish Item
-                        </button>
+                        <div class="flex flex-wrap items-center gap-3">
+                            <button type="button" id="addAnnBtn" onclick="addAnnouncementItem()"
+                                class="bg-gold text-navy px-5 py-2.5 rounded-lg font-bold text-sm hover:bg-goldHover transition shadow">
+                                + Add &amp; Publish Item
+                            </button>
+                            <button type="button" id="cancelAnnEditBtn" onclick="cancelEditAnnouncement()"
+                                class="hidden px-4 py-2.5 rounded-lg font-semibold text-sm border border-gray-400 text-gray-700 hover:bg-gray-200 transition">
+                                Cancel Edit
+                            </button>
+                        </div>
                     </div>
 
                     <!-- Existing Items List -->
@@ -958,7 +971,11 @@
                             <h4 class="font-bold text-navy text-base">${escapeHtml(item.titleEn || item.titleSi || 'Untitled')}</h4>
                             <p class="text-sm text-gray-600 line-clamp-2">${escapeHtml(item.bodyEn || item.bodySi || '')}</p>
                         </div>
-                        <div class="flex items-center space-x-2 flex-shrink-0">
+                        <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
+                            <button type="button" onclick="startEditAnnouncement(${idx})"
+                                class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-navy text-navy hover:bg-navy hover:text-white transition">
+                                Edit
+                            </button>
                             <button type="button" onclick="sendAnnouncementEmail(${idx})"
                                 class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-navy text-gold hover:bg-gold hover:text-navy transition">
                                 Send Email
@@ -1042,6 +1059,53 @@
             dispatchAnnouncementEmail(item);
         }
 
+        let editingAnnouncementIndex = -1;
+
+        function startEditAnnouncement(index) {
+            const item = currentAnnouncements[index];
+            if (!item) return;
+            editingAnnouncementIndex = index;
+
+            document.getElementById("newItemType").value = item.type || "announcement";
+            document.getElementById("newItemTitleEn").value = item.titleEn || "";
+            document.getElementById("newItemTitleSi").value = item.titleSi || "";
+            document.getElementById("newItemDateEn").value = item.dateEn || "";
+            document.getElementById("newItemDateSi").value = item.dateSi || "";
+            document.getElementById("newItemVenueEn").value = item.venueEn || "";
+            document.getElementById("newItemVenueSi").value = item.venueSi || "";
+            document.getElementById("newItemBodyEn").value = item.bodyEn || "";
+            document.getElementById("newItemBodySi").value = item.bodySi || "";
+            document.getElementById("newItemImage").value = "";
+            document.getElementById("removeExistingImage").checked = false;
+
+            const previewWrap = document.getElementById("editImagePreviewWrap");
+            if (item.imageUrl) {
+                document.getElementById("editImageThumb").src = item.imageUrl;
+                previewWrap.classList.remove("hidden");
+            } else {
+                previewWrap.classList.add("hidden");
+            }
+
+            document.getElementById("annFormHeading").innerText = "Edit Announcement / News";
+            document.getElementById("addAnnBtn").innerText = "Save Changes";
+            document.getElementById("cancelAnnEditBtn").classList.remove("hidden");
+            document.getElementById("annEditorCard").scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+
+        function cancelEditAnnouncement() {
+            editingAnnouncementIndex = -1;
+            ["newItemTitleEn", "newItemTitleSi", "newItemDateEn", "newItemDateSi", "newItemVenueEn", "newItemVenueSi", "newItemBodyEn", "newItemBodySi"]
+                .forEach(id => { document.getElementById(id).value = ""; });
+            document.getElementById("newItemType").value = "announcement";
+            document.getElementById("newItemImage").value = "";
+            document.getElementById("removeExistingImage").checked = false;
+            document.getElementById("editImagePreviewWrap").classList.add("hidden");
+            document.getElementById("newItemSendEmail").checked = false;
+            document.getElementById("annFormHeading").innerText = "+ Add New Announcement / News";
+            document.getElementById("addAnnBtn").innerText = "+ Add & Publish Item";
+            document.getElementById("cancelAnnEditBtn").classList.add("hidden");
+        }
+
         async function addAnnouncementItem() {
             const titleEn = document.getElementById("newItemTitleEn").value.trim();
             const titleSi = document.getElementById("newItemTitleSi").value.trim();
@@ -1050,6 +1114,7 @@
             const shouldSendEmail = document.getElementById("newItemSendEmail").checked;
             const imageInput = document.getElementById("newItemImage");
             const imageFile = imageInput && imageInput.files ? imageInput.files[0] : null;
+            const removeExisting = document.getElementById("removeExistingImage").checked;
             const addBtn = document.getElementById("addAnnBtn");
             const msgEl = document.getElementById("settingsMessage");
 
@@ -1058,8 +1123,11 @@
                 return;
             }
 
-            let imageUrl = "";
-            let driveFileId = "";
+            const isEditing = editingAnnouncementIndex >= 0 && currentAnnouncements[editingAnnouncementIndex];
+            const existing = isEditing ? currentAnnouncements[editingAnnouncementIndex] : null;
+
+            let imageUrl = (existing && !removeExisting) ? (existing.imageUrl || "") : "";
+            let driveFileId = (existing && !removeExisting) ? (existing.driveFileId || "") : "";
 
             if (imageFile) {
                 addBtn.disabled = true;
@@ -1088,10 +1156,10 @@
                 addBtn.disabled = false;
             }
 
-            const newItem = {
-                id: "item-" + Date.now(),
+            const updatedItem = {
+                id: existing ? existing.id : ("item-" + Date.now()),
                 type: document.getElementById("newItemType").value,
-                visible: true,
+                visible: existing ? existing.visible !== false : true,
                 titleEn: titleEn,
                 titleSi: titleSi,
                 dateEn: document.getElementById("newItemDateEn").value.trim(),
@@ -1104,17 +1172,17 @@
                 driveFileId: driveFileId
             };
 
-            currentAnnouncements.unshift(newItem);
+            if (isEditing) {
+                currentAnnouncements[editingAnnouncementIndex] = updatedItem;
+            } else {
+                currentAnnouncements.unshift(updatedItem);
+            }
 
-            ["newItemTitleEn", "newItemTitleSi", "newItemDateEn", "newItemDateSi", "newItemVenueEn", "newItemVenueSi", "newItemBodyEn", "newItemBodySi"]
-                .forEach(id => { document.getElementById(id).value = ""; });
-            if (imageInput) imageInput.value = "";
-            document.getElementById("newItemSendEmail").checked = false;
-
+            cancelEditAnnouncement();
             renderAdminAnnouncements();
-            persistSettings("Added & published!");
+            persistSettings(isEditing ? "Announcement updated & published!" : "Added & published!");
             if (shouldSendEmail) {
-                dispatchAnnouncementEmail(newItem);
+                dispatchAnnouncementEmail(updatedItem);
             }
         }
 
