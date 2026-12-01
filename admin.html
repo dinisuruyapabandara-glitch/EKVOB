@@ -116,6 +116,10 @@
                 class="px-5 py-2.5 font-bold text-sm rounded-t-lg bg-gray-200 text-gray-700 hover:bg-gray-300">
                 Send Emails
             </button>
+            <button id="tabBtnModerators" onclick="switchTab('moderators')"
+                class="px-5 py-2.5 font-bold text-sm rounded-t-lg bg-gray-200 text-gray-700 hover:bg-gray-300">
+                Moderators
+            </button>
         </div>
 
         <!-- Tab 1: Registered Members -->
@@ -163,7 +167,8 @@
             <form onsubmit="saveWebsiteSettings(event)" class="space-y-6">
 
                 <!-- Toggles -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 bg-pastel p-5 rounded-xl border border-gray-200">
+                <div id="criticalTogglesBox"
+                    class="grid grid-cols-1 md:grid-cols-2 gap-6 bg-pastel p-5 rounded-xl border border-gray-200">
                     <label class="flex items-center space-x-3 cursor-pointer">
                         <input type="checkbox" id="ctrlShowAnnouncement" class="w-5 h-5 accent-navy">
                         <div>
@@ -186,7 +191,8 @@
 
                     <!-- Add / Edit Announcement / News -->
                     <div id="annEditorCard" class="bg-pastel p-5 rounded-xl border border-gray-200 space-y-4">
-                        <h3 id="annFormHeading" class="font-bold text-navy text-sm uppercase tracking-wider">+ Add New Announcement / News
+                        <h3 id="annFormHeading" class="font-bold text-navy text-sm uppercase tracking-wider">+ Add New
+                            Announcement / News
                         </h3>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div class="md:col-span-2">
@@ -245,9 +251,12 @@
                             <div class="md:col-span-2">
                                 <label class="block text-xs font-semibold text-gray-600 mb-1">Announcement / News Image
                                     (optional)</label>
-                                <div id="editImagePreviewWrap" class="hidden mb-2 flex items-center space-x-3 bg-white p-2 rounded-lg border border-gray-200">
-                                    <img id="editImageThumb" src="" alt="" class="w-16 h-12 object-cover rounded border">
-                                    <label class="flex items-center space-x-2 text-xs text-red-700 font-semibold cursor-pointer">
+                                <div id="editImagePreviewWrap"
+                                    class="hidden mb-2 flex items-center space-x-3 bg-white p-2 rounded-lg border border-gray-200">
+                                    <img id="editImageThumb" src="" alt=""
+                                        class="w-16 h-12 object-cover rounded border">
+                                    <label
+                                        class="flex items-center space-x-2 text-xs text-red-700 font-semibold cursor-pointer">
                                         <input type="checkbox" id="removeExistingImage" class="w-4 h-4 accent-red-600">
                                         <span>Remove current image</span>
                                     </label>
@@ -256,7 +265,7 @@
                                     class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white text-sm">
                             </div>
                         </div>
-                        <label class="flex items-center space-x-2.5 cursor-pointer pt-1">
+                        <label id="newItemSendEmailWrap" class="flex items-center space-x-2.5 cursor-pointer pt-1">
                             <input type="checkbox" id="newItemSendEmail" class="w-4 h-4 accent-navy">
                             <span class="text-sm font-semibold text-navy">
                                 Send email notification to all registered members <span
@@ -286,7 +295,7 @@
                 </div>
 
                 <!-- Contact Info Editor -->
-                <div>
+                <div id="criticalContactBox">
                     <h2 class="text-lg font-bold text-navy mb-4 border-b pb-2">Footer Contact Details</h2>
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div>
@@ -307,7 +316,7 @@
                     </div>
                 </div>
 
-                <div class="flex items-center space-x-4">
+                <div id="saveCriticalRow" class="flex items-center space-x-4">
                     <button type="submit" id="saveSettingsBtn"
                         class="bg-navy text-white px-8 py-3 rounded-lg font-bold hover:bg-gold hover:text-navy transition shadow-md">
                         Save & Publish Changes
@@ -456,6 +465,46 @@
                 </form>
             </div>
         </section>
+
+        <!-- Tab 5: Moderators (Main Admin Only) -->
+        <section id="tabModerators" class="hidden bg-white rounded-2xl shadow-lg p-6 md:p-8 space-y-6">
+            <div class="border-b pb-4">
+                <h2 class="text-lg font-bold text-navy">Moderator Access Control</h2>
+                <p class="text-xs text-gray-500">Add Google accounts as Moderators. Moderators can only manage
+                    Announcements/News and the Image Gallery — they cannot view/delete members, change critical site
+                    settings, or send emails.</p>
+            </div>
+
+            <form onsubmit="addModerator(event)" class="bg-pastel p-5 rounded-xl border border-gray-200 space-y-4">
+                <h3 class="font-bold text-navy text-sm uppercase tracking-wider">+ Add Moderator</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Moderator Google Email *</label>
+                        <input type="email" id="modEmailInput" required placeholder="e.g. moderator@gmail.com"
+                            class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white focus:ring-2 focus:ring-gold focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Name (optional)</label>
+                        <input type="text" id="modNameInput" placeholder="e.g. Kasun Perera"
+                            class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white focus:ring-2 focus:ring-gold focus:outline-none">
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button type="submit" id="addModBtn"
+                        class="bg-navy text-white px-5 py-2.5 rounded-lg font-bold text-sm hover:bg-gold hover:text-navy transition shadow">
+                        + Add Moderator
+                    </button>
+                    <span id="modStatusMsg" class="text-sm font-semibold"></span>
+                </div>
+            </form>
+
+            <div>
+                <h3 class="font-bold text-navy text-sm uppercase tracking-wider mb-3">Authorized Moderators</h3>
+                <div id="moderatorsList" class="divide-y divide-gray-200 border border-gray-200 rounded-xl bg-white">
+                    <p class="p-4 text-sm text-gray-500 text-center">No moderators added yet.</p>
+                </div>
+            </div>
+        </section>
     </main>
 
     <script>
@@ -465,7 +514,9 @@
 
         let adminToken = sessionStorage.getItem("ekvoba_admin_token") || "";
         let adminEmail = sessionStorage.getItem("ekvoba_admin_email") || "";
+        let userRole = sessionStorage.getItem("ekvoba_admin_role") || "admin";
         let allMembers = [];
+        let moderatorsList = [];
 
         function jsonpRequest(params) {
             return fetch(GOOGLE_SCRIPT_URL, {
@@ -511,8 +562,10 @@
                     if (res && res.status === "success") {
                         adminToken = idToken;
                         adminEmail = (res.user && res.user.email) ? res.user.email : "Admin";
+                        userRole = res.role || (res.user && res.user.role) || "admin";
                         sessionStorage.setItem("ekvoba_admin_token", adminToken);
                         sessionStorage.setItem("ekvoba_admin_email", adminEmail);
+                        sessionStorage.setItem("ekvoba_admin_role", userRole);
                         showDashboard();
                     } else {
                         errEl.innerText = (res && res.message) ? res.message : "Unauthorized Google Account.";
@@ -529,8 +582,10 @@
         function logoutAdmin() {
             adminToken = "";
             adminEmail = "";
+            userRole = "admin";
             sessionStorage.removeItem("ekvoba_admin_token");
             sessionStorage.removeItem("ekvoba_admin_email");
+            sessionStorage.removeItem("ekvoba_admin_role");
             if (typeof google !== "undefined" && google.accounts && google.accounts.id) {
                 google.accounts.id.disableAutoSelect();
             }
@@ -544,30 +599,55 @@
             document.getElementById("loginView").classList.add("hidden");
             document.getElementById("dashboardView").classList.remove("hidden");
             document.getElementById("logoutBtn").classList.remove("hidden");
-            const badge = document.getElementById("adminUserBadge");
-            badge.innerText = adminEmail || "Admin";
-            badge.classList.remove("hidden");
+            applyRolePermissions();
             loadAdminData();
         }
 
+        function applyRolePermissions() {
+            const isAdmin = userRole === "admin";
+            const badge = document.getElementById("adminUserBadge");
+            badge.innerText = (isAdmin ? "Admin: " : "Moderator: ") + (adminEmail || "");
+            badge.classList.remove("hidden");
+
+            document.getElementById("tabBtnMembers").classList.toggle("hidden", !isAdmin);
+            document.getElementById("tabBtnEmails").classList.toggle("hidden", !isAdmin);
+            document.getElementById("tabBtnModerators").classList.toggle("hidden", !isAdmin);
+
+            document.getElementById("criticalTogglesBox").classList.toggle("hidden", !isAdmin);
+            document.getElementById("newItemSendEmailWrap").classList.toggle("hidden", !isAdmin);
+            document.getElementById("criticalContactBox").classList.toggle("hidden", !isAdmin);
+            document.getElementById("saveCriticalRow").classList.toggle("hidden", !isAdmin);
+
+            if (!isAdmin) {
+                switchTab("controls");
+            }
+        }
+
         function switchTab(tab) {
+            const isAdmin = userRole === "admin";
+            if (!isAdmin && (tab === "members" || tab === "emails" || tab === "moderators")) {
+                tab = "controls";
+            }
             const isMembers = tab === "members";
             const isControls = tab === "controls";
             const isGallery = tab === "gallery";
             const isEmails = tab === "emails";
+            const isModerators = tab === "moderators";
 
             document.getElementById("tabMembers").classList.toggle("hidden", !isMembers);
             document.getElementById("tabControls").classList.toggle("hidden", !isControls);
             document.getElementById("tabGallery").classList.toggle("hidden", !isGallery);
             document.getElementById("tabEmails").classList.toggle("hidden", !isEmails);
+            document.getElementById("tabModerators").classList.toggle("hidden", !isModerators);
 
             const activeCls = "px-5 py-2.5 font-bold text-sm rounded-t-lg bg-navy text-gold";
             const idleCls = "px-5 py-2.5 font-bold text-sm rounded-t-lg bg-gray-200 text-gray-700 hover:bg-gray-300";
 
-            document.getElementById("tabBtnMembers").className = isMembers ? activeCls : idleCls;
+            document.getElementById("tabBtnMembers").className = (isMembers ? activeCls : idleCls) + (isAdmin ? "" : " hidden");
             document.getElementById("tabBtnControls").className = isControls ? activeCls : idleCls;
             document.getElementById("tabBtnGallery").className = isGallery ? activeCls : idleCls;
-            document.getElementById("tabBtnEmails").className = isEmails ? activeCls : idleCls;
+            document.getElementById("tabBtnEmails").className = (isEmails ? activeCls : idleCls) + (isAdmin ? "" : " hidden");
+            document.getElementById("tabBtnModerators").className = (isModerators ? activeCls : idleCls) + (isAdmin ? "" : " hidden");
         }
 
         let galleryItems = [];
@@ -704,15 +784,87 @@
                         }
                         return;
                     }
+                    userRole = res.role || userRole;
+                    sessionStorage.setItem("ekvoba_admin_role", userRole);
+                    applyRolePermissions();
+
                     allMembers = res.members || [];
                     galleryItems = res.gallery || [];
+                    moderatorsList = res.moderators || [];
                     document.getElementById("kpiMembers").innerText = res.count || 0;
                     renderMembers();
                     populateSettings(res.settings || {});
                     renderAdminGallery();
                     renderEmailRecipients();
+                    renderModerators();
                 })
                 .catch(err => alert("Failed to load admin data: " + err.message));
+        }
+
+        function renderModerators() {
+            const container = document.getElementById("moderatorsList");
+            if (!moderatorsList || moderatorsList.length === 0) {
+                container.innerHTML = '<p class="p-4 text-sm text-gray-500 text-center">No moderators added yet.</p>';
+                return;
+            }
+            container.innerHTML = moderatorsList.map(m => `
+                <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <div class="font-bold text-navy text-sm">${escapeHtml(m.email)}</div>
+                        <div class="text-xs text-gray-500">${m.name ? escapeHtml(m.name) + ' • ' : ''}Added by ${escapeHtml(m.addedBy || 'Admin')}</div>
+                    </div>
+                    <button type="button" onclick="removeModerator('${escapeHtml(m.email)}')"
+                        class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-100 text-red-700 hover:bg-red-600 hover:text-white transition self-start sm:self-auto">
+                        Remove
+                    </button>
+                </div>
+            `).join("");
+        }
+
+        function addModerator(event) {
+            event.preventDefault();
+            const email = document.getElementById("modEmailInput").value.trim();
+            const name = document.getElementById("modNameInput").value.trim();
+            const btn = document.getElementById("addModBtn");
+            const msgEl = document.getElementById("modStatusMsg");
+
+            btn.disabled = true;
+            msgEl.innerText = "Adding moderator...";
+            msgEl.className = "text-sm font-semibold text-gray-600";
+
+            jsonpRequest({ action: "addModerator", idToken: adminToken, email: email, name: name })
+                .then(res => {
+                    btn.disabled = false;
+                    if (res && res.status === "success") {
+                        moderatorsList = res.moderators || [];
+                        renderModerators();
+                        document.getElementById("modEmailInput").value = "";
+                        document.getElementById("modNameInput").value = "";
+                        msgEl.innerText = "Moderator added!";
+                        msgEl.className = "text-sm font-semibold text-green-700";
+                    } else {
+                        msgEl.innerText = (res && res.message) || "Failed to add moderator.";
+                        msgEl.className = "text-sm font-semibold text-red-600";
+                    }
+                })
+                .catch(err => {
+                    btn.disabled = false;
+                    msgEl.innerText = err.message;
+                    msgEl.className = "text-sm font-semibold text-red-600";
+                });
+        }
+
+        function removeModerator(email) {
+            if (!confirm("Remove moderator access for " + email + "?")) return;
+            jsonpRequest({ action: "removeModerator", idToken: adminToken, email: email })
+                .then(res => {
+                    if (res && res.status === "success") {
+                        moderatorsList = res.moderators || [];
+                        renderModerators();
+                    } else {
+                        alert((res && res.message) || "Failed to remove moderator.");
+                    }
+                });
         }
 
         function compressImageFile(file) {
@@ -976,10 +1128,10 @@
                                 class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-navy text-navy hover:bg-navy hover:text-white transition">
                                 Edit
                             </button>
-                            <button type="button" onclick="sendAnnouncementEmail(${idx})"
+                            ${userRole === "admin" ? `<button type="button" onclick="sendAnnouncementEmail(${idx})"
                                 class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-navy text-gold hover:bg-gold hover:text-navy transition">
                                 Send Email
-                            </button>
+                            </button>` : ''}
                             <button type="button" onclick="toggleAnnouncementVisibility(${idx})"
                                 class="px-3 py-1.5 rounded-lg text-xs font-semibold border ${isHidden ? 'border-green-600 text-green-700 hover:bg-green-600 hover:text-white' : 'border-amber-600 text-amber-700 hover:bg-amber-600 hover:text-white'} transition">
                                 ${isHidden ? 'Show' : 'Hide'}
