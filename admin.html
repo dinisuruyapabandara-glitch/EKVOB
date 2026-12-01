@@ -242,14 +242,21 @@
                                 <textarea id="newItemBodySi" rows="3" placeholder="නිවේදනය හෝ පුවත සිංහලෙන් ලියන්න..."
                                     class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white focus:ring-2 focus:ring-gold focus:outline-none"></textarea>
                             </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Announcement / News Image
+                                    (optional)</label>
+                                <input type="file" id="newItemImage" accept="image/*"
+                                    class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white text-sm">
+                            </div>
                         </div>
                         <label class="flex items-center space-x-2.5 cursor-pointer pt-1">
                             <input type="checkbox" id="newItemSendEmail" class="w-4 h-4 accent-navy">
                             <span class="text-sm font-semibold text-navy">
-                                Send email notification to all registered members <span class="text-xs font-normal text-gray-500">(from ekvoba@gmail.com)</span>
+                                Send email notification to all registered members <span
+                                    class="text-xs font-normal text-gray-500">(from ekvoba@gmail.com)</span>
                             </span>
                         </label>
-                        <button type="button" onclick="addAnnouncementItem()"
+                        <button type="button" id="addAnnBtn" onclick="addAnnouncementItem()"
                             class="bg-gold text-navy px-5 py-2.5 rounded-lg font-bold text-sm hover:bg-goldHover transition shadow">
                             + Add &amp; Publish Item
                         </button>
@@ -375,9 +382,11 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b pb-4">
                 <div>
                     <h2 class="text-lg font-bold text-navy">Send Email to Registered Members</h2>
-                    <p class="text-xs text-gray-500">Select one, several, or all registered Old Boys. Sending account / Reply-To: <strong class="text-navy">ekvoba@gmail.com</strong></p>
+                    <p class="text-xs text-gray-500">Select one, several, or all registered Old Boys. Sending account /
+                        Reply-To: <strong class="text-navy">ekvoba@gmail.com</strong></p>
                 </div>
-                <span id="emailSelectedBadge" class="text-xs font-bold bg-navy text-gold px-3 py-1.5 rounded-full self-start">
+                <span id="emailSelectedBadge"
+                    class="text-xs font-bold bg-navy text-gold px-3 py-1.5 rounded-full self-start">
                     Selected: 0
                 </span>
             </div>
@@ -401,7 +410,8 @@
                         </div>
                     </div>
 
-                    <div id="emailRecipientsList" class="max-h-96 overflow-y-auto border border-gray-200 rounded-xl divide-y divide-gray-100 bg-pastel/40">
+                    <div id="emailRecipientsList"
+                        class="max-h-96 overflow-y-auto border border-gray-200 rounded-xl divide-y divide-gray-100 bg-pastel/40">
                         <p class="p-4 text-sm text-gray-500 text-center">Loading registered emails...</p>
                     </div>
                 </div>
@@ -413,12 +423,14 @@
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-gray-600 mb-1">Email Subject *</label>
-                        <input type="text" id="emailSubject" required placeholder="e.g. Invitation: EKVOBA Annual Gathering 2026"
+                        <input type="text" id="emailSubject" required
+                            placeholder="e.g. Invitation: EKVOBA Annual Gathering 2026"
                             class="w-full px-3 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gold focus:outline-none">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-gray-600 mb-1">Message *</label>
-                        <textarea id="emailMessage" rows="9" required placeholder="Write your message to the selected Old Boys..."
+                        <textarea id="emailMessage" rows="9" required
+                            placeholder="Write your message to the selected Old Boys..."
                             class="w-full px-3 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gold focus:outline-none"></textarea>
                     </div>
                     <div class="flex items-center space-x-4">
@@ -932,6 +944,7 @@
                 const isNews = item.type === "news";
                 return `
                     <div class="p-4 rounded-xl border ${isHidden ? 'bg-gray-100 border-gray-300 opacity-75' : 'bg-white border-gold/50 shadow-sm'} flex flex-col md:flex-row justify-between gap-4">
+                        ${item.imageUrl ? `<img src="${escapeHtml(item.imageUrl)}" alt="" class="w-24 h-20 object-cover rounded-lg border border-gray-200 flex-shrink-0">` : ''}
                         <div class="space-y-1 flex-1">
                             <div class="flex flex-wrap items-center gap-2">
                                 <span class="text-xs font-bold uppercase px-2.5 py-0.5 rounded-full ${isNews ? 'bg-blue-100 text-blue-800' : 'bg-navy text-gold'}">
@@ -1029,16 +1042,50 @@
             dispatchAnnouncementEmail(item);
         }
 
-        function addAnnouncementItem() {
+        async function addAnnouncementItem() {
             const titleEn = document.getElementById("newItemTitleEn").value.trim();
             const titleSi = document.getElementById("newItemTitleSi").value.trim();
             const bodyEn = document.getElementById("newItemBodyEn").value.trim();
             const bodySi = document.getElementById("newItemBodySi").value.trim();
             const shouldSendEmail = document.getElementById("newItemSendEmail").checked;
+            const imageInput = document.getElementById("newItemImage");
+            const imageFile = imageInput && imageInput.files ? imageInput.files[0] : null;
+            const addBtn = document.getElementById("addAnnBtn");
+            const msgEl = document.getElementById("settingsMessage");
 
             if (!titleEn && !titleSi) {
                 alert("Please enter a Title (English or Sinhala).");
                 return;
+            }
+
+            let imageUrl = "";
+            let driveFileId = "";
+
+            if (imageFile) {
+                addBtn.disabled = true;
+                msgEl.innerText = "Uploading announcement image...";
+                msgEl.className = "text-sm font-semibold text-gray-600";
+                try {
+                    const base64Data = await compressImageFile(imageFile);
+                    const upRes = await jsonpRequest({
+                        action: "uploadAnnouncementImage",
+                        idToken: adminToken,
+                        fileName: imageFile.name.replace(/\.[^.]+$/, "") + ".jpg",
+                        mimeType: "image/jpeg",
+                        base64Data: base64Data
+                    });
+                    if (!upRes || upRes.status !== "success") {
+                        throw new Error((upRes && upRes.message) || "Image upload failed.");
+                    }
+                    imageUrl = upRes.imageUrl || "";
+                    driveFileId = upRes.driveFileId || "";
+                } catch (err) {
+                    addBtn.disabled = false;
+                    msgEl.innerText = err.message;
+                    msgEl.className = "text-sm font-semibold text-red-600";
+                    return;
+                }
+                addBtn.disabled = false;
             }
 
             const newItem = {
@@ -1052,13 +1099,16 @@
                 venueEn: document.getElementById("newItemVenueEn").value.trim(),
                 venueSi: document.getElementById("newItemVenueSi").value.trim(),
                 bodyEn: bodyEn,
-                bodySi: bodySi
+                bodySi: bodySi,
+                imageUrl: imageUrl,
+                driveFileId: driveFileId
             };
 
             currentAnnouncements.unshift(newItem);
 
             ["newItemTitleEn", "newItemTitleSi", "newItemDateEn", "newItemDateSi", "newItemVenueEn", "newItemVenueSi", "newItemBodyEn", "newItemBodySi"]
                 .forEach(id => { document.getElementById(id).value = ""; });
+            if (imageInput) imageInput.value = "";
             document.getElementById("newItemSendEmail").checked = false;
 
             renderAdminAnnouncements();
