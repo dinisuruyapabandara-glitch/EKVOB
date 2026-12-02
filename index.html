@@ -479,6 +479,7 @@
                             <input type="text" id="profession" required
                                 class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-gold focus:border-transparent transition">
                         </div>
+                        <input type="text" id="website_hp" name="website_hp" autocomplete="off" tabindex="-1" aria-hidden="true" class="hidden">
                     </div>
 
                     <!-- Submit Button & Feedback Area -->
@@ -611,7 +612,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
                             </svg>
-                            <a id="contactWebLink" href="https://www.ekvoba.lk" target="_blank"
+                            <a id="contactWebLink" href="https://www.ekvoba.lk" target="_blank" rel="noopener noreferrer"
                                 class="hover:text-gold transition">www.ekvoba.lk</a>
                         </li>
                     </ul>
@@ -634,6 +635,8 @@
                             <span class="si-text">ලියාපදිංචි සාමාජිකයින්</span>
                         </p>
                         <p class="text-xs text-gray-400 mt-1">
+                            <span class="en-text">Synced with EKVOBA Registry</span>
+                            <span class="si-text">EKVOBA ලේඛනය හා සම්බන්ධයි</span>
                         </p>
                     </div>
                 </div>
@@ -664,9 +667,8 @@
             menu.classList.toggle('hidden');
         }
 
-        // 3. Form Submission to Google Sheets
-        // Note: You must deploy a Google Apps Script Web App to get a real URL.
-        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby-ZDnJTdF8EOezDhDY4UBVuOHfpdAky6JmHdfpRIh18c50-MNmv-tzVqmFFnFHCx4r1w/exec";
+        // 3. Form Submission via Secure Backend Proxy
+        const API_ENDPOINT = "/api/ekvoba";
 
         function submitForm(event) {
             event.preventDefault(); // Prevent standard page reload
@@ -678,12 +680,15 @@
             const messageBox = document.getElementById('formMessage');
 
             // Gather data
+            const hpInput = document.getElementById('website_hp');
             const formData = {
-                fullName: document.getElementById('fullName').value,
-                yearsAttended: document.getElementById('yearsAttended').value,
-                phone: document.getElementById('phone').value,
-                email: document.getElementById('email').value,
-                profession: document.getElementById('profession').value,
+                action: 'register',
+                fullName: document.getElementById('fullName').value.trim(),
+                yearsAttended: document.getElementById('yearsAttended').value.trim(),
+                phone: document.getElementById('phone').value.trim(),
+                email: document.getElementById('email').value.trim(),
+                profession: document.getElementById('profession').value.trim(),
+                website_hp: hpInput ? hpInput.value : '',
                 timestamp: new Date().toISOString()
             };
 
@@ -733,18 +738,11 @@
                     : "Error submitting. Please try again.";
             };
 
-            // If GOOGLE_SCRIPT_URL is not configured yet, run preview simulation
-            if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL === "YOUR_GOOGLE_SCRIPT_WEB_APP_URL_HERE") {
-                console.warn("GOOGLE_SCRIPT_URL is not configured. Running preview simulation.");
-                setTimeout(showSuccess, 1500);
-                return;
-            }
-
-            // Send data to Google Apps Script (saves to Google Sheet & emails ekvoba@gmail.com)
-            fetch(GOOGLE_SCRIPT_URL, {
+            // Send data via secure server proxy (saves to Google Sheet & emails ekvoba@gmail.com)
+            fetch(API_ENDPOINT, {
                 method: 'POST',
                 headers: {
-                    'Content-Type': 'text/plain;charset=utf-8'
+                    'Content-Type': 'application/json'
                 },
                 body: JSON.stringify(formData)
             })
@@ -875,17 +873,16 @@
 
         function loadMemberCount() {
             const countEl = document.getElementById('memberCount');
-            if (!countEl || !GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL === "YOUR_GOOGLE_SCRIPT_WEB_APP_URL_HERE") {
-                return;
-            }
+            if (!countEl) return;
 
-            const oldScript = document.getElementById('memberCountScript');
-            if (oldScript) oldScript.remove();
-
-            const script = document.createElement('script');
-            script.id = 'memberCountScript';
-            script.src = GOOGLE_SCRIPT_URL + "?callback=handleMemberCount&t=" + Date.now();
-            document.body.appendChild(script);
+            fetch(API_ENDPOINT + "?action=publicConfig")
+                .then(response => response.json())
+                .then(data => {
+                    window.handleMemberCount(data);
+                })
+                .catch(error => {
+                    console.error("Failed to fetch registry config:", error);
+                });
         }
 
         document.addEventListener("DOMContentLoaded", loadMemberCount);
