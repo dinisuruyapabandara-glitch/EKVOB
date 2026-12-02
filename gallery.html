@@ -233,7 +233,7 @@
     </footer>
 
     <script>
-        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby-ZDnJTdF8EOezDhDY4UBVuOHfpdAky6JmHdfpRIh18c50-MNmv-tzVqmFFnFHCx4r1w/exec";
+        const API_ENDPOINT = "/api/ekvoba";
         let allItems = [];
         let visibleItems = [];
         let selectedEvent = "ALL";
@@ -256,21 +256,23 @@
                 .replace(/"/g, "&quot;");
         }
 
-        window.handleGalleryData = function (res) {
-            if (!res || res.status !== "success") {
-                document.getElementById("galleryContainer").innerHTML =
-                    '<div class="text-center py-16 text-gray-500">Unable to load gallery right now.</div>';
-                return;
-            }
-            allItems = res.items || [];
-            renderFilters();
-            renderGallery();
-        };
-
         function loadGallery() {
-            const script = document.createElement("script");
-            script.src = GOOGLE_SCRIPT_URL + "?action=getGallery&callback=handleGalleryData&t=" + Date.now();
-            document.body.appendChild(script);
+            fetch(API_ENDPOINT + "?action=getGallery")
+                .then(res => res.json())
+                .then(res => {
+                    if (!res || res.status !== "success") {
+                        document.getElementById("galleryContainer").innerHTML =
+                            '<div class="text-center py-16 text-gray-500">Unable to load gallery right now.</div>';
+                        return;
+                    }
+                    allItems = res.items || [];
+                    renderFilters();
+                    renderGallery();
+                })
+                .catch(() => {
+                    document.getElementById("galleryContainer").innerHTML =
+                        '<div class="text-center py-16 text-gray-500">Unable to load gallery right now.</div>';
+                });
         }
 
         function renderFilters() {
