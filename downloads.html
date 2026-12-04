@@ -94,8 +94,17 @@
             <div class="flex justify-between items-center h-20">
                 <!-- Logo & Title -->
                 <a href="index.html" class="flex items-center flex-shrink-0">
-                    <img src="ekvoba-logo.jpg" alt="EKVOBA Logo"
-                        class="h-12 w-12 rounded-full border-2 border-gold mr-3 object-contain bg-white p-0.5">
+                    <div class="relative mr-3 mt-1">
+                        <img src="ekvoba-logo.jpg" alt="EKVOBA Logo"
+                            class="h-12 w-12 rounded-full border-2 border-gold object-contain bg-white p-0.5">
+                        <svg viewBox="0 0 120 90" aria-hidden="true"
+                            class="pointer-events-none absolute -top-4 left-1/2 -translate-x-1/2 w-11 h-9 drop-shadow">
+                            <path d="M22 66 C28 24, 62 10, 96 34 C82 36, 78 52, 82 66 Z" fill="#DC2626" stroke="#991B1B" stroke-width="2.5" />
+                            <path d="M14 66 Q52 54 90 66" fill="none" stroke="#E5E7EB" stroke-width="15" stroke-linecap="round" opacity="0.35" />
+                            <path d="M14 66 Q52 54 90 66" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" />
+                            <circle cx="99" cy="36" r="9" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1.5" />
+                        </svg>
+                    </div>
                     <span class="font-bold text-2xl tracking-wider text-gold">EKVOBA</span>
                 </a>
 
@@ -274,6 +283,56 @@
             const menu = document.getElementById('mobile-menu');
             menu.classList.toggle('hidden');
         }
+
+        // Christmas Snowfall Overlay
+        (function initChristmasSnow() {
+            if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+            const canvas = document.createElement("canvas");
+            canvas.id = "snowCanvas";
+            canvas.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:45;";
+            document.body.appendChild(canvas);
+
+            const ctx = canvas.getContext("2d");
+            let width = 0, height = 0, flakes = [];
+
+            function resize() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+                const targetCount = Math.min(90, Math.max(35, Math.floor(width / 16)));
+                while (flakes.length < targetCount) {
+                    flakes.push({
+                        x: Math.random() * width,
+                        y: Math.random() * height,
+                        r: Math.random() * 2.8 + 1.2,
+                        speedY: Math.random() * 1.1 + 0.55,
+                        speedX: Math.random() * 0.6 - 0.3,
+                        alpha: Math.random() * 0.55 + 0.35
+                    });
+                }
+                if (flakes.length > targetCount) flakes.length = targetCount;
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, width, height);
+                for (let i = 0; i < flakes.length; i++) {
+                    const f = flakes[i];
+                    f.y += f.speedY;
+                    f.x += f.speedX + Math.sin(f.y * 0.015) * 0.3;
+                    if (f.y > height + 6) { f.y = -6; f.x = Math.random() * width; }
+                    if (f.x > width + 6) f.x = -6;
+                    if (f.x < -6) f.x = width + 6;
+                    ctx.beginPath();
+                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                    ctx.fillStyle = "rgba(255,255,255," + f.alpha + ")";
+                    ctx.fill();
+                }
+                requestAnimationFrame(draw);
+            }
+
+            resize();
+            window.addEventListener("resize", resize);
+            requestAnimationFrame(draw);
+        })();
     </script>
 </body>
 
