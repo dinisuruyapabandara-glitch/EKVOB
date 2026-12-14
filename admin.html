@@ -123,7 +123,75 @@
         </div>
 
         <!-- Tab 1: Registered Members -->
-        <section id="tabMembers" class="bg-white rounded-2xl shadow-lg p-6 space-y-4">
+        <section id="tabMembers" class="bg-white rounded-2xl shadow-lg p-6 space-y-6">
+            <!-- Physical Registration Panel (Manual or Auto-Next Membership No) -->
+            <div class="bg-pastel rounded-xl border border-gold/40 p-5 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-base font-bold text-navy">+ Add Physical Registration</h2>
+                        <p class="text-xs text-gray-600">Assign a manual Membership Number or use the auto-suggested next number continuing from the Google Sheet. Duplicate numbers are blocked.</p>
+                    </div>
+                    <button type="button" onclick="togglePhysicalForm()" id="togglePhysBtn"
+                        class="px-4 py-2 rounded-lg bg-navy text-gold text-xs font-bold hover:bg-gold hover:text-navy transition self-start">
+                        Show Form
+                    </button>
+                </div>
+
+                <form id="physicalRegForm" onsubmit="submitPhysicalMember(event)" class="hidden space-y-4 pt-2 border-t border-gray-200">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Membership No (editable) *</label>
+                            <div class="flex space-x-2">
+                                <input type="text" id="physMembershipNo" required placeholder="e.g. EKVOBA-2026-0060"
+                                    class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white font-semibold text-navy focus:ring-2 focus:ring-gold focus:outline-none">
+                                <button type="button" onclick="resetPhysicalMembershipNo()" title="Use next number from sheet"
+                                    class="px-3 py-2 rounded-lg border border-navy text-navy text-xs font-bold hover:bg-navy hover:text-white transition whitespace-nowrap">
+                                    Auto
+                                </button>
+                            </div>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Full Name *</label>
+                            <input type="text" id="physFullName" required placeholder="e.g. Kasun Perera"
+                                class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white focus:ring-2 focus:ring-gold focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Batch *</label>
+                            <input type="text" id="physBatch" required placeholder="e.g. 2002 O/L"
+                                class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white focus:ring-2 focus:ring-gold focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Phone Number *</label>
+                            <input type="tel" id="physPhone" required placeholder="e.g. 071 1234567"
+                                class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white focus:ring-2 focus:ring-gold focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Email Address (optional)</label>
+                            <input type="email" id="physEmail" placeholder="e.g. member@gmail.com"
+                                class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white focus:ring-2 focus:ring-gold focus:outline-none">
+                        </div>
+                        <div class="md:col-span-3">
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Current Profession (optional)</label>
+                            <input type="text" id="physProfession" placeholder="e.g. Engineer"
+                                class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white focus:ring-2 focus:ring-gold focus:outline-none">
+                        </div>
+                    </div>
+
+                    <label class="flex items-center space-x-2.5 cursor-pointer">
+                        <input type="checkbox" id="physSendEmail" checked class="w-4 h-4 accent-navy">
+                        <span class="text-xs font-semibold text-navy">Send confirmation email with Membership No (if email is entered)</span>
+                    </label>
+
+                    <div class="flex flex-wrap items-center gap-4">
+                        <button type="submit" id="savePhysBtn"
+                            class="bg-navy text-white px-6 py-2.5 rounded-lg font-bold text-sm hover:bg-gold hover:text-navy transition shadow">
+                            Save Physical Registration
+                        </button>
+                        <span id="physStatusMsg" class="text-sm font-semibold"></span>
+                    </div>
+                </form>
+            </div>
+
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <input type="text" id="memberSearch" oninput="renderMembers()"
                     placeholder="Search by Membership No, Name, Batch, Phone, Email..."
@@ -815,7 +883,9 @@
                     allMembers = res.members || [];
                     galleryItems = res.gallery || [];
                     moderatorsList = res.moderators || [];
+                    nextSuggestedMembershipNo = res.nextMembershipNo || "";
                     document.getElementById("kpiMembers").innerText = res.count || 0;
+                    resetPhysicalMembershipNo();
                     renderMembers();
                     populateSettings(res.settings || {});
                     renderAdminGallery();
@@ -823,6 +893,87 @@
                     renderModerators();
                 })
                 .catch(err => alert("Failed to load admin data: " + err.message));
+        }
+
+        let nextSuggestedMembershipNo = "";
+
+        function togglePhysicalForm() {
+            const form = document.getElementById("physicalRegForm");
+            const btn = document.getElementById("togglePhysBtn");
+            const isHidden = form.classList.toggle("hidden");
+            btn.innerText = isHidden ? "Show Form" : "Hide Form";
+            if (!isHidden && !document.getElementById("physMembershipNo").value) {
+                resetPhysicalMembershipNo();
+            }
+        }
+
+        function resetPhysicalMembershipNo() {
+            const input = document.getElementById("physMembershipNo");
+            if (input && nextSuggestedMembershipNo) {
+                input.value = nextSuggestedMembershipNo;
+            }
+        }
+
+        function submitPhysicalMember(event) {
+            event.preventDefault();
+            const membershipNo = document.getElementById("physMembershipNo").value.trim();
+            const fullName = document.getElementById("physFullName").value.trim();
+            const batch = document.getElementById("physBatch").value.trim();
+            const phone = document.getElementById("physPhone").value.trim();
+            const email = document.getElementById("physEmail").value.trim();
+            const profession = document.getElementById("physProfession").value.trim();
+            const sendEmail = document.getElementById("physSendEmail").checked;
+            const btn = document.getElementById("savePhysBtn");
+            const msgEl = document.getElementById("physStatusMsg");
+
+            const duplicateLocal = allMembers.some(m =>
+                String(m.membershipNo || "").trim().toLowerCase() === membershipNo.toLowerCase()
+            );
+            if (duplicateLocal) {
+                msgEl.innerText = `Membership No "${membershipNo}" already exists! Please enter a new number.`;
+                msgEl.className = "text-sm font-semibold text-red-600";
+                return;
+            }
+
+            btn.disabled = true;
+            msgEl.innerText = "Saving to Google Sheet...";
+            msgEl.className = "text-sm font-semibold text-gray-600";
+
+            jsonpRequest({
+                action: "addPhysicalMember",
+                idToken: adminToken,
+                membershipNo: membershipNo,
+                fullName: fullName,
+                batch: batch,
+                phone: phone,
+                email: email,
+                profession: profession,
+                sendEmail: sendEmail
+            })
+                .then(res => {
+                    btn.disabled = false;
+                    if (res && res.status === "success") {
+                        allMembers = res.members || [];
+                        nextSuggestedMembershipNo = res.nextMembershipNo || "";
+                        document.getElementById("kpiMembers").innerText = res.count || 0;
+                        renderMembers();
+                        renderEmailRecipients();
+                        ["physFullName", "physBatch", "physPhone", "physEmail", "physProfession"].forEach(id => {
+                            document.getElementById(id).value = "";
+                        });
+                        resetPhysicalMembershipNo();
+                        msgEl.innerText = `Saved! Assigned Membership No: ${res.membershipNo}`;
+                        msgEl.className = "text-sm font-semibold text-green-700";
+                    } else {
+                        msgEl.innerText = (res && res.message) || "Failed to save member.";
+                        msgEl.className = "text-sm font-semibold text-red-600";
+                    }
+                })
+                .catch(err => {
+                    btn.disabled = false;
+                    msgEl.innerText = err.message;
+                    msgEl.className = "text-sm font-semibold text-red-600";
+                });
         }
 
         function renderModerators() {
@@ -1099,8 +1250,13 @@
                 .then(res => {
                     if (res && res.status === "success") {
                         allMembers = res.members || [];
+                        if (res.nextMembershipNo) {
+                            nextSuggestedMembershipNo = res.nextMembershipNo;
+                            resetPhysicalMembershipNo();
+                        }
                         document.getElementById("kpiMembers").innerText = res.count || 0;
                         renderMembers();
+                        renderEmailRecipients();
                     } else {
                         alert((res && res.message) || "Failed to delete member.");
                     }
