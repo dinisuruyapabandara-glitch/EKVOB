@@ -8,6 +8,7 @@ const ALLOWED_POST_ACTIONS = new Set([
   "getAdminData",
   "saveSettings",
   "deleteMember",
+  "addPhysicalMember",
   "uploadGalleryImage",
   "uploadAnnouncementImage",
   "toggleGalleryItem",
