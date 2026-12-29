@@ -104,17 +104,8 @@
             <div class="flex justify-between items-center h-20">
                 <!-- Logo & Title -->
                 <div class="flex items-center flex-shrink-0">
-                    <div class="relative mr-3 mt-1">
-                        <img src="ekvoba-logo.jpg" alt="EKVOBA Logo"
-                            class="h-12 w-12 rounded-full border-2 border-gold object-contain bg-white p-0.5">
-                        <svg viewBox="0 0 120 90" aria-hidden="true"
-                            class="pointer-events-none absolute -top-4 left-1/2 -translate-x-1/2 w-11 h-9 drop-shadow">
-                            <path d="M22 66 C28 24, 62 10, 96 34 C82 36, 78 52, 82 66 Z" fill="#DC2626" stroke="#991B1B" stroke-width="2.5" />
-                            <path d="M14 66 Q52 54 90 66" fill="none" stroke="#E5E7EB" stroke-width="15" stroke-linecap="round" opacity="0.35" />
-                            <path d="M14 66 Q52 54 90 66" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" />
-                            <circle cx="99" cy="36" r="9" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1.5" />
-                        </svg>
-                    </div>
+                    <img src="ekvoba-logo.jpg" alt="EKVOBA Logo"
+                        class="h-12 w-12 rounded-full border-2 border-gold mr-3 object-contain bg-white p-0.5">
                     <span class="font-bold text-2xl tracking-wider text-gold">EKVOBA</span>
                 </div>
 
@@ -227,30 +218,15 @@
             class="absolute inset-0 z-0 bg-[radial-gradient(circle_at_center,rgba(212,175,55,0.18)_0%,rgba(10,25,47,0.95)_55%,#06101F_100%)]">
         </div>
 
-        <div class="relative z-10 text-center px-4 max-w-4xl mx-auto pt-8">
-            <div class="relative inline-block mb-6 mt-6">
-                <img src="ekvoba-logo.jpg" alt="EKVOBA Main Logo"
-                    class="mx-auto w-36 h-36 md:w-52 md:h-52 rounded-full border-4 border-gold shadow-2xl object-contain bg-white p-2">
-                <svg viewBox="0 0 120 90" aria-hidden="true"
-                    class="pointer-events-none absolute -top-11 md:-top-14 left-1/2 -translate-x-1/2 w-32 h-24 md:w-44 md:h-32 drop-shadow-xl">
-                    <defs>
-                        <linearGradient id="santaRedHero" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stop-color="#EF4444" />
-                            <stop offset="100%" stop-color="#991B1B" />
-                        </linearGradient>
-                    </defs>
-                    <path d="M22 66 C28 24, 62 10, 96 34 C82 36, 78 52, 82 66 Z" fill="url(#santaRedHero)" stroke="#7F1D1D" stroke-width="2.5" />
-                    <path d="M14 66 Q52 54 90 66" fill="none" stroke="#E5E7EB" stroke-width="15" stroke-linecap="round" opacity="0.5" />
-                    <path d="M14 66 Q52 54 90 66" fill="none" stroke="#FFFFFF" stroke-width="13" stroke-linecap="round" />
-                    <circle cx="99" cy="36" r="9.5" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1.5" />
-                </svg>
-            </div>
+        <div class="relative z-10 text-center px-4 max-w-4xl mx-auto">
+            <img src="ekvoba-logo.jpg" alt="EKVOBA Main Logo"
+                class="mx-auto w-36 h-36 md:w-52 md:h-52 rounded-full border-4 border-gold shadow-2xl mb-6 object-contain bg-white p-2">
             <p class="text-xs md:text-sm uppercase tracking-[0.2em] text-gold/90 font-semibold mb-3">
                 <span class="en-text"><span class="font-sinhala tracking-normal normal-case">විද්‍යා දදාති විනයං</span>
                     <span class="si-text">විද්‍යා දදාති විනයං • පො / ඇලහැර කණීෂ්ඨ විද්‍යාලය</span>
             </p>
             <h1 class="text-4xl md:text-6xl font-bold text-white mb-4 drop-shadow-lg">
-                <span class="en-text">Welcome to E.K.V Old Students' Assoiation</span>
+                <span class="en-text">Welcome to E.K.V Old Boys Assoiation</span>
                 <span class="si-text">ඇලහැර විද්‍යාලීය ආදි ශිෂ්‍ය සංගමය වෙත සාදරයෙන් පිළිගනිමු</span>
             </h1>
             <p class="text-xl md:text-2xl text-gold mb-8 italic drop-shadow-md">
@@ -910,60 +886,6 @@
         }
 
         document.addEventListener("DOMContentLoaded", loadMemberCount);
-
-        // 5. Christmas Snowfall Overlay
-        (function initChristmasSnow() {
-            if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-            const canvas = document.createElement("canvas");
-            canvas.id = "snowCanvas";
-            canvas.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:45;";
-            document.body.appendChild(canvas);
-
-            const ctx = canvas.getContext("2d");
-            let width = 0, height = 0, flakes = [];
-
-            function resize() {
-                width = canvas.width = window.innerWidth;
-                height = canvas.height = window.innerHeight;
-                const targetCount = Math.min(90, Math.max(35, Math.floor(width / 16)));
-                while (flakes.length < targetCount) {
-                    flakes.push({
-                        x: Math.random() * width,
-                        y: Math.random() * height,
-                        r: Math.random() * 2.8 + 1.2,
-                        speedY: Math.random() * 1.1 + 0.55,
-                        speedX: Math.random() * 0.6 - 0.3,
-                        alpha: Math.random() * 0.55 + 0.35
-                    });
-                }
-                if (flakes.length > targetCount) flakes.length = targetCount;
-            }
-
-            function draw() {
-                ctx.clearRect(0, 0, width, height);
-                for (let i = 0; i < flakes.length; i++) {
-                    const f = flakes[i];
-                    f.y += f.speedY;
-                    f.x += f.speedX + Math.sin(f.y * 0.015) * 0.3;
-                    if (f.y > height + 6) {
-                        f.y = -6;
-                        f.x = Math.random() * width;
-                    }
-                    if (f.x > width + 6) f.x = -6;
-                    if (f.x < -6) f.x = width + 6;
-
-                    ctx.beginPath();
-                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-                    ctx.fillStyle = "rgba(255,255,255," + f.alpha + ")";
-                    ctx.fill();
-                }
-                requestAnimationFrame(draw);
-            }
-
-            resize();
-            window.addEventListener("resize", resize);
-            requestAnimationFrame(draw);
-        })();
     </script>
 </body>
 
